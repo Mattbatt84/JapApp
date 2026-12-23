@@ -16,6 +16,8 @@ build/
 **/build/
 captures/
 *.apk
+# The ready-to-install release APK lives at the repo root for easy download.
+!/JapApp.apk
 *.aab
 *.ap_
 *.dex

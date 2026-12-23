@@ -2,9 +2,20 @@
 
 **One phone, two languages, zero awkward pointing at menus.**
 
+**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v1.3, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
+
 JapApp turns an Android phone into a two-way English ↔ 日本語 interpreter you can drop on a table or bar between two people. One half of the screen faces each person — the top half is flipped upside down so whoever is sitting across from you can read their side right-way-up. Talk normally. JapApp works out who is speaking, turns it into text, translates it, and says it back out loud in the other language, automatically.
 
 No button mashing between sentences. No typing. Just talk.
+
+## Get the app in about 30 seconds
+
+1. Tap **[JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** (or open `JapApp.apk` from the repo's front page).
+2. On your phone, allow installs from your browser or file manager if Android asks, then open the downloaded APK and install it.
+3. Open JapApp → tap **Start Conversation** → add your Mistral API key when prompted (paste, type, or point the camera at it and tap **Scan key**).
+4. Put the phone on the table, tap **Start Conversation**, and try not to argue about who pays.
+
+**Heads-up on the vibe coding:** this entire thing was vibe-coded — left, right and centre. Every screen, every tweak and the occasional "let's try that and see what happens" was built through an AI-assisted back-and-forth. Use it at your own peril. That said, from what we've seen it works perfectly fine in real use — two people, one phone, English in one side and 日本語 out the other. Treat it like a fun, genuinely useful personal project rather than mission-critical software, and if something goes sideways you can always close the app and start a fresh conversation.
 
 ---
 
@@ -31,6 +42,32 @@ No button mashing between sentences. No typing. Just talk.
 - **Tune it to the room** — mic sensitivity, noise suppression, echo cancellation, silence wait time, voices, speeds, volume, text size, dark/light theme, screen brightness, keep-screen-awake, swap which language gets the rotated half, and history visibility.
 - **Connection and diagnostics at a glance** — internet and translation-service status on the home screen, plus latency figures, token/audio usage, provider info, error messages, a 3-second microphone test, and English/Japanese voice tests.
 - **Works offline-ish where it can** — the API key is stored encrypted on the phone, device text-to-speech is a built-in fallback, and OCR runs on-device. The actual speech recognition and translation use Mistral, so you do need a connection for a conversation.
+
+## Why Mistral? (and how stupidly cheap it is)
+
+JapApp doesn't use a subscription service or its own servers. It brings your own **Mistral API key** and talks straight to Mistral for the two-way magic:
+
+- **Speech → text:** Mistral Voxtral listens to whoever is speaking and hands back the words, live.
+- **Translation:** a Mistral chat model turns the sentence into natural English or Japanese, with a fast mode and a more thoughtful natural mode.
+- **Text → speech:** Mistral Voxtral reads the translation aloud in a proper voice; the phone's built-in voice is only the backup.
+
+That's the whole reason it needs a key: **two-way communication** — listening, translating and speaking back. Without a key you can still open the app and poke around, but it won't translate anything.
+
+**Where to get a key:** [console.mistral.ai](https://console.mistral.ai) → API Keys. Creating a key is free. Paste it into Settings (or the prompt when you tap Start Conversation), or let the camera scan it. It's checked with Mistral before saving and then stored encrypted on your phone.
+
+**What it costs:** Mistral is pay-as-you-go and the rates are next to nothing. These are the rates JapApp uses to estimate costs (current list prices, December 2026):
+
+| What it does | Mistral service | Price |
+|---|---|---|
+| Live speech to text | Voxtral Mini Transcribe Realtime 3 | $0.008 per minute of audio |
+| Speech to text fallback | Voxtral Mini Transcribe 3 | $0.0035 per minute |
+| Fast translation | Mistral Small 4 | $0.15 per million input tokens, $0.60 per million output tokens |
+| Natural translation | Mistral Large 4 | $0.70 per million input tokens, $2.10 per million output tokens |
+| Speaks the translation | Voxtral Mini TTS 3 | $13 per million characters |
+
+In real terms, a short exchange costs a fraction of a penny — a whole ten-turn chat is typically around a penny or two, and even a long session is pocket change. You can check official rates at [mistral.ai/pricing](https://mistral.ai/pricing) and the docs at [docs.mistral.ai](https://docs.mistral.ai).
+
+JapApp keeps a running cost meter for **this conversation**, **last conversation** and **today's total**, worked out from the actual audio seconds, tokens and characters Mistral reports. It's a very good running estimate rather than an official bill — Mistral's billing endpoint is Enterprise-only, so the real invoice lives in your Mistral console. Clear the app's storage and the encrypted key/local totals go away; revoke a key any time from the Mistral console.
 
 ## How it works, in plain English
 
@@ -63,7 +100,7 @@ Under the hood that means: a continuous microphone with echo/noise handling, a v
 
 **Add your key**
 
-Open JapApp → **Settings** → **Mistral API key** → **Add / scan key**. Type or paste the key, or tap **Scan key** to photograph it. Check the wrapped key and character count, tap **Verify & save**, and you're in. You can also just tap **Start Conversation** — if no key is saved yet, JapApp asks for one first.
+Open JapApp → **Settings** → **Mistral API key** → **Add / scan key**. Type or paste the key, or tap **Scan key** to photograph it. Check the wrapped key and character count, tap **Verify & save**, and you're in. You can also just tap **Start Conversation** — if no key is saved yet, JapApp asks for one first. If you'd rather not install anything from here, ignore the build steps below and just grab **[JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)**.
 
 **Build it yourself**
 

@@ -3,6 +3,16 @@
 All notable changes to JapApp are recorded here, newest first.
 A local Git repository is prepared for GitHub publication; rollback is by restoring the previous source/APK state or the prior release APK (see each entry).
 
+## 2026-12-23 — APK at repo root, vibe-coded disclaimer and Mistral cost guide
+
+- **Task:** Put the signed release APK at the repository root (`JapApp.apk`) for one-click download/install; expand the README with a direct download link, quick install steps, a candid "vibe-coded left, right and centre — use at your own peril" note, and a plain-English explanation of why Mistral is needed, where to get a key, and how cheap it is.
+- **Reason:** Make the app easy to find and install without digging through GitHub menus, and set expectations for a fun AI-assisted personal project.
+- **Environment:** Local workspace and GitHub repository `Mattbatt84/JapApp`; no app source changed; installed app remains JapApp v1.3 (v1.3 release APK copied to root).
+- **Files modified/created:** `JapApp.apk` (new at repo root; copy of `app/build/outputs/apk/release/app-release.apk`, signed release v1.3, ~22.3 MB), `.gitignore` (allow root `/JapApp.apk` while still ignoring build APKs), `README.md` (download banner + install steps + vibe-coded disclaimer + Mistral explanation/pricing table), `CHANGELOG.md` (this entry). `LICENSE` (MIT) unchanged.
+- **Functionality changed:** None in the app; distribution/documentation only.
+- **Tests/validation:** APK signature verified v2; label `JapApp`; versionName 1.3/versionCode 4; no API key, keystore, `keystore.properties`, `local.properties`, build output, prompt or mockup tracked; root APK visible in repo file list after push.
+- **Rollback:** Delete `JapApp.apk` and revert `README.md`/`.gitignore` to the previous commit; no runtime impact.
+
 ## 2026-12-23 — Fun README rewrite and clean repository for re-upload
 
 - **Task:** Rewrite `README.md` in a plain-English, feature-first style describing what the app does, what has been built, and how a conversation flows — without code dumps. Keep the MIT `LICENSE` and `.gitattributes`, confirm the repository contains no secrets, and prepare the fresh single-commit repo for re-upload after the old GitHub repository was deleted.
