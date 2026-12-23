@@ -1,0 +1,37 @@
+# Secrets and signing — never commit
+keystore.properties
+keystore/
+*.jks
+*.keystore
+*.p12
+*.pepk
+
+# Local configuration
+local.properties
+
+# Gradle / Android build output
+.gradle/
+.kotlin/
+build/
+**/build/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# IDE / tooling
+.idea/
+.kilo/
+*.iml
+*.ipr
+*.iws
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Internal brief / design mockup (not part of published source)
+prompt.txt
+*Mockup.png

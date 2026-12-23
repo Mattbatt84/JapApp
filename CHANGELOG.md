@@ -1,0 +1,156 @@
+# Changelog
+
+All notable changes to JapApp are recorded here, newest first.
+A local Git repository is prepared for GitHub publication; rollback is by restoring the previous source/APK state or the prior release APK (see each entry).
+
+## 2026-12-23 — Fun README rewrite and clean repository for re-upload
+
+- **Task:** Rewrite `README.md` in a plain-English, feature-first style describing what the app does, what has been built, and how a conversation flows — without code dumps. Keep the MIT `LICENSE` and `.gitattributes`, confirm the repository contains no secrets, and prepare the fresh single-commit repo for re-upload after the old GitHub repository was deleted.
+- **Reason:** Make the public project friendly to read and understand at a glance rather than looking like a wall of code documentation.
+- **Environment:** Local workspace only. No app source changed; installed release remains JapApp v1.3 (versionCode 4) on the phone.
+- **Files modified:** `README.md` (full rewrite), `CHANGELOG.md` (this entry). `LICENSE` (MIT, Copyright (c) 2026 Mattbatt84) retained; `.gitignore` unchanged.
+- **Functionality changed:** None; documentation/repository presentation only.
+- **Tests/validation:** Documentation-only change; correct app name confirmed everywhere in tracked files; secret/ignored-path checks show no API key, keystore, `keystore.properties`, `local.properties`, build output, APK, prompt, or mockup tracked.
+- **Rollback:** Restore the previous `README.md` from the earlier local source copy; no runtime impact.
+
+## 2026-12-23 — Restore JapApp name (v1.3) and repository cleanup
+
+- **Task:** Revert the accidental user-facing rename and restore the app name JapApp; bump version to 1.3 (versionCode 4); rebuild and reinstall the signed release; clean documentation and prepare a fresh single-commit local Git repository for a new GitHub push.
+- **Reason:** The earlier rename was a misread of the user's instruction; the app name was always intended to be JapApp.
+- **Environment:** Local workspace and phone A142 (Android 16); release v1.3 installed in-place over v1.2 (same signing key, data preserved). No server/staging/production.
+- **Files modified:** `app/src/main/res/values/strings.xml` (`app_name` → JapApp), `ui/HomeScreen.kt`, `ui/AboutDialog.kt` (title/text, Version 1.3), `ui/SettingsScreen.kt`, `settings.gradle.kts` (`rootProject.name = "JapApp"`), `app/build.gradle.kts` (`versionName 1.3`, `versionCode 4`), `README.md`, `AGENTS.md`, `CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/ENVIRONMENTS.md`, `docs/PROJECT_STRUCTURE.md`, `docs/DEPLOYMENT.md` (name references corrected to JapApp).
+- **Functionality changed:** Only the display/package project name restored to JapApp; in-app API key/OCR, tap-to-speak, cost tracking, and diagnostics unchanged. Package/`applicationId` remains `com.japapp`.
+- **Configuration/database changes:** `versionName 1.3`, `versionCode 4`, `rootProject.name = "JapApp"`. No database or preference changes.
+- **Tests/validation:**
+  - `.\gradlew.bat testDebugUnitTest`: 19/19 pass.
+  - `.\gradlew.bat :app:assembleRelease` succeeded; signed release v1.3 installed in-place on A142 (Android 16).
+  - All incorrect name references removed from source and docs.
+- **Outstanding/limitations:** Old hardcoded Mistral key from earlier builds must still be rotated in the Mistral console. GitHub repository publication is being redone from a clean single-commit repository.
+- **Rollback:** Revert the six name/version files and reinstall the previous release APK; signing key and package ID unchanged.
+
+## 2026-12-23 — v1.2 release and GitHub preparation
+
+- **Task:** Bump version to 1.2 (versionCode 3), add `.gitignore` and document repository hygiene/GitHub prep. (An incorrect rename was mistakenly applied here and reverted in v1.3.)
+- **Reason:** Prepare source for GitHub publication with no secrets committed.
+- **Environment:** Local workspace and connected phone A142 (Android 16); no server/staging/production. Release v1.2 installed in-place over v1.1 on the phone (same release signing key, data preserved).
+- **Files modified:** `app/build.gradle.kts` (`versionName 1.2`, `versionCode 3`); docs updated.
+- **Files created:** `.gitignore` (excludes `keystore.properties`, `keystore/`, `*.jks`/`*.keystore`/`*.p12`/`*.pepk`, `local.properties`, `.gradle/`, `.kotlin/`, `build/**`, APKs/AABs, IDE/OS files, internal `prompt.txt` and `*Mockup.png`).
+- **Functionality changed:** Version bump and repository hygiene only; app name remains JapApp.
+- **Configuration/database changes:** versionName/versionCode. No database or preference schema changes.
+- **Tests/validation:**
+  - `.\gradlew.bat testDebugUnitTest`: 19/19 pass (`LanguageDetectorTest`, `PcmUtilsTest`, `CostEstimatorTest`, `ApiKeyParserTest`).
+  - `.\gradlew.bat :app:assembleRelease` succeeded; `app/build/outputs/apk/release/app-release.apk` = 23,368,925 bytes (~22.3 MB). Signed release verifies with APK Signature Scheme v2.
+  - `aapt dump badging`: package `com.japapp`, minSdk 28, targetSdk 36.
+  - Installed in-place over v1.1 on Nothing A142 (Android 16): same release signing key, existing app data/settings preserved.
+  - Earlier verified: Settings Mistral API key card shows "No API key saved", API key dialog renders, camera launches via Scan key with no CAMERA permission.
+  - Not yet verified: full OCR extraction → verify → save from a real photo; full voice conversation on the release build; Android 9 runtime.
+- **Outstanding/limitations:** The old hardcoded API key was exposed in earlier source/APK versions and must be rotated in the Mistral console before making anything public; current source/builds no longer contain it and new installs require entering a key in-app.
+- **Rollback:** Restore the prior version fields and rebuild/reinstall; package ID and signing key are unchanged, so release rollback is an in-place install of the prior v1.1 APK.
+
+## 2026-12-23 — In-app API key with OCR and encrypted storage (v1.1)
+
+- **Task:** Remove the hardcoded Mistral API key and add in-app key entry with OCR scan, encrypted storage, and key validation; bump version to 1.1.
+- **Reason:** Stop shipping a secret in the app and allow entering/rotating the key on-device.
+- **Environment:** Local workspace and connected phone A142 (Android 16); no server/staging/production.
+- **Files modified:** `net/MistralConfig.kt` (hardcoded key removed; endpoints/models/voices only), `net/MistralClient.kt` (takes `ApiKeyStore`, dynamic key lookup, `hasApiKey()`, `validateKey(candidate)` returning CONNECTED/INVALID_KEY/OFFLINE/UNAVAILABLE, validation via `GET /v1/models`), `speech/TtsService.kt` (`client.hasApiKey()`), `JapAppViewModel.kt` (`apiKeyInfo`, `keyValidation`, `validateAndSaveApiKey`, `removeApiKey`), `ui/SettingsScreen.kt` (Mistral API key card: Add / scan key, Replace / scan, Remove key with confirmation, masked key), `ui/HomeScreen.kt` (Start Conversation gated on key; API key dialog opens if none), `ui/JapApp.kt` (API key dialog wiring), `ui/Components.kt` (connection pill shows "Online · API key not configured"), `AndroidManifest.xml` (FileProvider `${applicationId}.fileprovider`), `app/build.gradle.kts` (ML Kit OCR dependency; `ndk` ABI filters `arm64-v8a`, `armeabi-v7a`; version 1.1).
+- **Files created:** `data/ApiKeyStore.kt` (AndroidKeyStore AES-256-GCM encrypted key in private SharedPreferences `japapp_secure`; masked display; clear/remove), `net/ApiKeyParser.kt` (OCR text → key; `mstrl_` prefix normalization, wrapped-line joining, editable result), `ocr/ApiKeyOcr.kt` (bundled Google ML Kit text-recognition 16.0.1, `TextRecognizerOptions.DEFAULT_OPTIONS`, `InputImage.fromFilePath`), `ui/ApiKeyDialog.kt` (multi-line wrapping monospace key field, show/hide, character count, Scan key via `ActivityResultContracts.TakePicture` + FileProvider cache-path `ocr/` without CAMERA permission, Paste, manual entry, Verify & save validates candidate via `GET /v1/models` before saving, OCR message reports detected character count, whitespace stripped on save), `res/xml/file_paths.xml` (cache-path `ocr/`), `app/src/test/java/com/japapp/net/ApiKeyParserTest.kt` (incl. wrapped lines and prefix normalization).
+- **Functionality added/changed:** New installs start without a key; Start Conversation opens the API key dialog until a key is saved. Key is stored encrypted on-device and never displayed in full in Settings. Key must verify against `GET /v1/models` before save. Release APK grew to ~22 MB because bundled ML Kit OCR native libs are ARM-only (`arm64-v8a`, `armeabi-v7a`).
+- **Configuration/database changes:** New SharedPreferences file `japapp_secure` (encrypted key blob via AndroidKeyStore); new FileProvider in manifest; ML Kit OCR dependency; ARM-only native ABI filter. No database.
+- **Tests/validation:**
+  - `.\gradlew.bat testDebugUnitTest`: 19/19 pass, including `ApiKeyParserTest` (wrapped lines, `mstrl_` prefix normalization).
+  - Debug and signed release builds succeeded; device checks on A142 (Android 16): Settings Mistral API key card shows "No API key saved"; API key dialog renders; camera opens via Scan key without CAMERA permission.
+  - Not yet verified: full OCR extraction → verify → save from a real photo; full voice conversation on release build; Android 9 runtime.
+- **Outstanding/limitations:** The previously hardcoded key was exposed in earlier source/APK versions and must be rotated in the Mistral console before publication. OCR accuracy from real photos and the complete scan/save flow are not yet verified end-to-end. Release APK size increased to ~22.3 MB.
+- **Rollback:** Revert the files above, rebuild, and reinstall. The old hardcoded-key build must not be distributed because it contains an exposed key. Clearing app storage (`adb shell pm clear com.japapp`) removes the encrypted key in `japapp_secure`.
+
+## 2026-12-23 — Signed, minified release build
+
+- **Task:** Add release signing and minified release build configuration; document release build, signing, install, backup and rollback procedures. Documentation-only update in this session (no source or Gradle files modified here).
+- **Reason:** Produce a small, signed release APK for distribution to the personal phone.
+- **Environment:** Local workspace and connected phone A142 (Android 16) (no server/staging/production). Release APK installed on the device on 2026-12-23 after uninstalling the debug build (which cleared local settings and cost history).
+- **Files modified (prior implementation, recorded here):** `app/build.gradle.kts` (added `signingConfigs.release` loaded from local root `keystore.properties`; release buildType `isMinifyEnabled=true`, `isShrinkResources=true`, signing config release).
+- **Files created (prior implementation, recorded here):** `keystore/japapp-release.jks` (personal release key: CN=JapApp, OU=Personal, O=JapApp, L=London, ST=London, C=GB; RSA 2048; validity 10000 days; alias `japapp`; PKCS12), local `keystore.properties` (secrets not documented). Both must remain private and backed up.
+- **Docs updated:** `README.md` (release build/signing), `docs/DEPLOYMENT.md` (release build, signing, install, backup, rollback), `docs/PROJECT_STRUCTURE.md` (release signing files), `AGENTS.md` (keystore handling rule, release build command). Also updated after device install on 2026-12-23: `docs/KNOWN_ISSUES.md` (release runtime partially verified, signature mismatch, keystore backup risk), `docs/ENVIRONMENTS.md` (installed release build on A142), and this entry.
+- **Functionality changed:** Release buildType now minifies/shrinks resources with R8 (`proguard-android-optimize.txt` + `app/proguard-rules.pro`) and signs with the personal release key. minSdk 28, target/compileSdk 36, applicationId `com.japapp`, versionCode 1, versionName 1.0 unchanged. Debug build unchanged.
+- **Configuration/database changes:** `signingConfigs.release` in `app/build.gradle.kts`; no database or SharedPreferences schema changes.
+- **Tests/validation:**
+  - `.\gradlew.bat :app:assembleRelease` succeeded in 1m 9s; output `app/build/outputs/apk/release/app-release.apk`, 2,344,633 bytes (~2.3 MB) vs debug ~62 MB.
+  - `apksigner verify --verbose --print-certs`: Verifies true, APK Signature Scheme v2 true, 1 signer certificate with the DN above.
+  - `aapt dump badging`: package `com.japapp`, versionCode 1, versionName 1.0, sdkVersion 28, targetSdkVersion 36, launchable `com.japapp.MainActivity`, non-debuggable.
+  - Unit tests not re-run for release (13/13 had passed on debug).
+  - Device install/verification on A142 (Android 16), 2026-12-23: uninstalled debug build (`com.japapp`), installed signed release APK, granted microphone permission via `adb shell pm grant com.japapp android.permission.RECORD_AUDIO`. Confirmed package `com.japapp`, versionName 1.0, versionCode 1, minSdk 28, targetSdk 36, flags no longer DEBUGGABLE, process running, no crash in logcat, home screen renders, connection pill shows "Online · Translation ready" (OkHttp + JSON working under R8), and Today/Last chat cost chips show $0.00 on fresh data (local settings/cost history cleared by the debug uninstall).
+- **Outstanding/limitations:** Full voice conversation (realtime transcription, translation, TTS) not yet verified on the minified release build. Installing release over debug fails with signature mismatch and requires uninstalling `com.japapp` first (deletes local settings and cost history, as happened for this install); keystore/properties loss prevents in-place updates.
+- **Rollback:** Uninstall the release build and reinstall the debug build via `adb install -r app/build/outputs/apk/debug/app-debug.apk` if needed (signature mismatch requires the uninstall; local settings/cost history will be cleared). Revert release config in `app/build.gradle.kts` (`isMinifyEnabled=false`, remove `signingConfigs`) if needed.
+
+## 2026-12-23 — Minimum Android version raised to Android 9 (API 28)
+
+- **Task:** Raise app `minSdk` from 26 to 28; update documentation to state supported range Android 9 (API 28) through Android 16 (API 36).
+- **Reason:** Drop Android 8.0 support and target Android 9+ devices.
+- **Environment:** Local workspace only (no server/staging/production). Installed/verified on connected phone model A142 (Android 16).
+- **Files modified:** `app/build.gradle.kts` (minSdk 26 → 28; target/compileSdk unchanged at 36), `README.md`, `AGENTS.md`, `docs/ENVIRONMENTS.md`. Docs `docs/PROJECT_STRUCTURE.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOYMENT.md`, `docs/API.md`, `docs/KNOWN_ISSUES.md` did not mention the SDK level and were left unchanged.
+- **Functionality changed:** Supported OS range is now Android 9 (API 28) through Android 16 (API 36).
+- **Configuration/database changes:** App Gradle `minSdk` configuration only; no database or SharedPreferences changes.
+- **Tests/validation:**
+  - APK badging verified `sdkVersion 28` / `targetSdkVersion 36`.
+  - `.\gradlew.bat testDebugUnitTest` passed (13/13 tests).
+  - APK installed and verified on device model A142 (Android 16).
+- **Outstanding/limitations:** Devices running Android 8.0/8.1 (API 26–27) can no longer install the app.
+- **Rollback:** Restore `minSdk = 26` in `app/build.gradle.kts` and the prior SDK wording in the three docs, then rebuild and reinstall the APK.
+
+## 2026-12-23 — Cost tracking and usage display
+
+- **Task:** Add usage-based Mistral cost tracking for translation, speech recognition (realtime and file fallback), and TTS, with in-session and daily display.
+- **Reason:** Give the user visibility into spend per conversation and per day without external billing access.
+- **Environment:** Local workspace only (no server/staging/production). Verified on a connected Android device (phone model A142).
+- **Files created:** `app/src/main/java/com/japapp/net/CostEstimator.kt`, `app/src/main/java/com/japapp/data/CostRepository.kt`, `app/src/test/java/com/japapp/net/CostEstimatorTest.kt`.
+- **Files modified:** `app/src/main/java/com/japapp/JapAppViewModel.kt`, `app/src/main/java/com/japapp/ui/HomeScreen.kt`, `app/src/main/java/com/japapp/ui/ConversationScreen.kt`, `app/src/main/java/com/japapp/ui/SettingsScreen.kt`, `app/src/main/java/com/japapp/model/Models.kt` (cost fields/events).
+- **Functionality added:**
+  - Cost calculated from actual API usage (audio seconds, prompt/completion tokens, TTS characters) at Dec 2026 list prices: Small 4 $0.15/M input + $0.60/M output; Large 4 $0.70/M input + $2.10/M output; Voxtral Mini Transcribe 3 $0.0035/min (file fallback); Voxtral Mini Transcribe Realtime 3 $0.008/min; Voxtral Mini TTS 3 $13/M chars; Android TTS $0.
+  - Per-conversation cost tracked in `ConversationUiState.conversationCostUsd`, saved on `endConversation` to `SharedPreferences` `japapp_costs` as `last_conversation_cost_usd`; daily totals in `daily_YYYY-MM-DD` with 30-day pruning; exposed as `todayCostUsd` / `lastConversationCostUsd` StateFlows.
+  - Displayed on Home chips (Today / Last chat), History dialog (This conversation cost / Today all usage cost), and Settings (Usage & Mistral cost).
+- **Configuration/database changes:** New SharedPreferences file `japapp_costs` (no database).
+- **Tests/validation:**
+  - `.\gradlew.bat testDebugUnitTest` passed (13 tests total: `LanguageDetectorTest`, `PcmUtilsTest`, `CostEstimatorTest`).
+  - `.\gradlew.bat :app:assembleDebug` passed; APK installed on device model A142.
+  - Live API checks passed for model listing, translation, English + Japanese TTS, and file transcription.
+  - Device check: after one live conversation turn, `shared_prefs` contained `daily_2026-12-23` and `last_conversation_cost_usd = 5.439e-4`.
+  - `post-check` reported no blocking issues (run twice across the session).
+- **Outstanding/limitations:** Mistral admin usage/billing endpoint (`/v1/admin/usage`) is Enterprise-only and returns 401 with a standard API key, so costs are calculated estimates from actual per-request usage rather than pulled account billing. Settings still shows the current-session cost row including replay/test TTS nuance.
+- **Rollback:** Remove `CostEstimator.kt`, `CostRepository.kt`, `CostEstimatorTest.kt`, revert ViewModel/UI/model edits, rebuild APK, and clear the app's `japapp_costs` prefs if the stored data must be discarded.
+
+## 2026-12-23 — Tap-to-speak and control prominence update
+
+- **Task:** Add tap-to-speak bubbles and a ready mic pulse, and make conversation controls more prominent.
+- **Reason:** Let either speaker force their language for the next utterance when auto-detection is ambiguous, and improve discoverability of controls.
+- **Environment:** Local workspace only. Verified on device model A142.
+- **Files modified:** `app/src/main/java/com/japapp/ui/ConversationScreen.kt`, `app/src/main/java/com/japapp/ui/Components.kt`, `app/src/main/java/com/japapp/JapAppViewModel.kt`, `app/src/main/java/com/japapp/model/Models.kt` (forced-language plumbing and UI prominence).
+- **Functionality changed/added:**
+  - Small, prominent "Tap to speak" / 「タップして話す」 bubble in each half header plus a clickable ready mic pulse.
+  - Tapping pins that speaker's language for the next utterance (`RealtimeHandle.forcedLanguage` → `UtteranceItem.forcedLanguage` → `processUtterance`), interrupts TTS playback, resumes capture, and auto-clears after 9s.
+  - Pinned language clears on speech start, pause, end, network loss, or audio error. Auto language detection remains the default; the manual language control is only shown when the Automatic language detection setting is off.
+  - Controls (pause/resume, history, swap, manual language when applicable, end) enlarged/centralized for prominence.
+- **Configuration/database changes:** None.
+- **Tests/validation:** `assembleDebug` and `testDebugUnitTest` passed (13 tests); device screenshots verified the tap-to-speak bubble on the rotated Japanese half and the prominence changes. `post-check` reported no blocking issues.
+- **Outstanding/limitations:** Live Japanese utterance after tapping the bubble has not yet been tested with a real two-person conversation.
+- **Rollback:** Revert the Conversation UI/Components/ViewModel/model edits and reinstall the previous debug APK.
+
+## 2026-12-23 — Initial JapApp Android app
+
+- **Task:** Build the initial native Android app "JapApp" (user override of the mockup title "Translator").
+- **Reason:** Real-time English ↔ Japanese spoken conversation with live translation and speech playback.
+- **Environment:** Local workspace only. Installed on device model A142.
+- **Files created:**
+  - Build: root `build.gradle.kts`, `settings.gradle.kts`, `gradle.properties`, `gradlew`, `gradlew.bat`, `gradle/` wrapper, `local.properties` (local SDK path), `app/build.gradle.kts`, `app/proguard-rules.pro`.
+  - App: `app/src/main/AndroidManifest.xml`, `app/src/main/java/com/japapp/MainActivity.kt`, `JapAppViewModel.kt`, `audio/AudioCaptureManager.kt`, `audio/PcmUtils.kt`, `data/AppSettings.kt`, `model/Models.kt`, `net/MistralClient.kt`, `net/MistralConfig.kt`, `net/MistralRealtimeSession.kt`, `net/LanguageDetector.kt`, `speech/TtsService.kt`, `ui/JapApp.kt`, `ui/HomeScreen.kt`, `ui/ConversationScreen.kt`, `ui/SettingsScreen.kt`, `ui/AboutDialog.kt`, `ui/Components.kt`, `ui/Theme.kt`.
+  - Resources: `res/drawable/ic_launcher_background.xml` (adaptive Union Jack), `res/drawable/ic_launcher_foreground.xml` (rising sun red dot), `res/mipmap-anydpi-v26/ic_launcher.xml`, `ic_launcher_round.xml`, `res/values/strings.xml`, `themes.xml`.
+  - Tests: `app/src/test/java/com/japapp/net/LanguageDetectorTest.kt`, `app/src/test/java/com/japapp/audio/PcmUtilsTest.kt`.
+  - Mockup reference: `English–Japanese Translator App Mockup.png`; requirements reference: `prompt.txt`.
+- **Functionality added:**
+  - Native Kotlin + Jetpack Compose app (package `com.japapp`, minSdk 26, target/compileSdk 36); portrait-locked, edge-to-edge, dark/light theme setting, app-wide brightness slider, keep-screen-awake during conversation.
+  - Mistral backend with API key hardcoded in `net/MistralConfig.kt` for this personal build: realtime transcription (`voxtral-mini-transcribe-realtime-3`, WebSocket, `pcm_s16le` 16kHz mono, `en`/`ja`, `target_streaming_delay_ms` 480), file fallback (`voxtral-mini-transcribe-3`, alt `-3-0`), translation (`mistral-small-latest` Fast / `mistral-large-latest` Natural), TTS (`voxtral-mini-tts-3-0` WAV, preset UK English `voice_1788` "David" / Japanese `voice_3133` "Haruto"; Android `TextToSpeech` fallback).
+  - Conversation pipeline: 16kHz mono capture with AEC/NoiseSuppressor/AGC toggles, energy VAD with 300ms pre-roll, adaptive noise floor, 300ms–2.5s silence detection, 15s max utterance, waveform level, realtime session prewarming, queued utterance pipeline, auto language detection with script heuristic, auto TTS playback with capture suppression, in-memory history (max 200 turns), pause/resume/end controls, history/swap/manual-language controls, connection indicator with exponential reconnect, network callback, diagnostics, settings persistence via SharedPreferences.
+  - UI: scenic Home (Canvas Mt Fuji/pagoda/blossoms/moon), split conversation view (top half rotated 180° Japanese by default), history dialog, settings (Speech recognition, Translation, Audio, Display, Connection & diagnostics, Performance, Usage & Mistral cost, Tests), About dialog.
+- **Configuration/database changes:** No database. Settings stored in SharedPreferences.
+- **Tests/validation:** `.\gradlew.bat :app:assembleDebug` and `.\gradlew.bat testDebugUnitTest` passed (13 tests across `LanguageDetectorTest`, `PcmUtilsTest`, `CostEstimatorTest`). Live API checks passed for model list, translation, English + Japanese TTS, and file transcription. Installed on device model A142; home, conversation, and tap-to-speak UI screenshots verified. `post-check` reported no blocking issues.
+- **Outstanding/limitations:** See `docs/KNOWN_ISSUES.md` (earlier entries predate cost tracking; live Japanese utterance via tap-to-speak needs two-person test; billing API unavailable; minimal audio focus interruption handling).
+- **Rollback:** No Git repository exists. Restore the previous version of the changed files from backup, or delete the project folder to remove the app source; uninstall from the device with `adb uninstall com.japapp`.

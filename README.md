@@ -1,0 +1,95 @@
+# JapApp
+
+**One phone, two languages, zero awkward pointing at menus.**
+
+JapApp turns an Android phone into a two-way English ↔ 日本語 interpreter you can drop on a table or bar between two people. One half of the screen faces each person — the top half is flipped upside down so whoever is sitting across from you can read their side right-way-up. Talk normally. JapApp works out who is speaking, turns it into text, translates it, and says it back out loud in the other language, automatically.
+
+No button mashing between sentences. No typing. Just talk.
+
+---
+
+## What it feels like
+
+- **Start Conversation** once, then speak naturally in English or Japanese.
+- Each person gets their own side of the screen with big, clear text, a flag, and a live "what's happening now" status.
+- The speaker sees a live waveform while they talk; the other side sees a friendly thinking indicator while it translates.
+- When the translation is ready, it appears on the other half and is spoken aloud in a natural voice.
+- **Tap to speak bubbles** sit in each half — tap yours to say "this one's mine" and lock the next sentence to your language. Handy in a noisy bar, or when auto-detection guesses wrong.
+- The translation stays on screen so both people can check it, replay it, and keep the conversation moving.
+
+## Everything inside
+
+- **Two-language conversation screen** — split 50/50, top half rotated for the person opposite, big readable text, speaker flags, clear status messages for listening, thinking, translating, speaking, paused and reconnecting.
+- **Automatic language detection** — English and Japanese are picked up on the fly. Tap-to-speak bubbles force a language whenever you want to be sure.
+- **Live transcription** — words appear while you speak using Mistral's realtime speech recognition, with a file-based fallback if the live stream drops.
+- **Natural translation** — choose **Fast** for quick replies or **Natural** for a bit more context, and pick polite or casual Japanese to suit who you're talking to.
+- **Real voice playback** — translated phrases are spoken automatically with a choice of English and Japanese voices, adjustable speed and volume. If Mistral speech is unavailable, the phone's built-in voice takes over.
+- **Conversation history** — replay or copy any earlier line from the session, or clear it when you're done. History is temporary and lives only for that conversation.
+- **Tap-to-speak bubbles** — a clear, tappable mic bubble on each half that interrupts playback, listens straight away, and pins the language for that sentence.
+- **Cost tracking** — see what the current chat has cost, what the last chat cost, and today's running total. Figures are worked out from the actual usage Mistral reports at current list prices, and the daily total is saved on the device.
+- **No typing needed for setup** — add your Mistral API key by pasting it, typing it, or **scanning it with the camera** (on-device OCR reads the text from a photo and fills the key in for you to check).
+- **Tune it to the room** — mic sensitivity, noise suppression, echo cancellation, silence wait time, voices, speeds, volume, text size, dark/light theme, screen brightness, keep-screen-awake, swap which language gets the rotated half, and history visibility.
+- **Connection and diagnostics at a glance** — internet and translation-service status on the home screen, plus latency figures, token/audio usage, provider info, error messages, a 3-second microphone test, and English/Japanese voice tests.
+- **Works offline-ish where it can** — the API key is stored encrypted on the phone, device text-to-speech is a built-in fallback, and OCR runs on-device. The actual speech recognition and translation use Mistral, so you do need a connection for a conversation.
+
+## How it works, in plain English
+
+1. **Listen.** While the conversation is running, JapApp keeps an ear on the microphone, ignores silence, and notices when someone starts and stops talking.
+2. **Understand.** The sentence is streamed to Mistral's realtime speech-to-text service. The text comes back as it is spoken, and JapApp works out whether it is English or Japanese (or uses the side you tapped).
+3. **Translate.** The finished sentence is sent to a Mistral language model with a simple brief: translate naturally for a real conversation, not word-for-word. Fast mode keeps it snappy; Natural mode keeps a little recent context. For Japanese you can ask for polite or casual tone.
+4. **Speak.** The translation is displayed on the other person's half and read aloud through Mistral's text-to-speech. While the phone is talking, listening pauses so it doesn't hear itself, then starts again as soon as playback ends.
+5. **Keep going.** Each turn is added to the in-session history, the current and daily cost totals are updated, and JapApp goes straight back to listening. If the internet blips, it pauses, says "Reconnecting…", and picks up again when the connection returns.
+
+A few more human details:
+
+- **Two people, one screen.** Japanese is on the rotated top half by default so the person opposite reads it upright; English is on the bottom. There's a swap button if you'd rather flip it.
+- **Clear state, always.** Each half tells its own story: *Listening…*, *Thinking…*, *Translating…*, *Speaking…*, *Paused*, *Reconnecting…* — in the language of that half.
+- **Your key stays yours.** The app does not ship with an API key. You add it once in Settings (or when you first tap Start Conversation). It is checked with Mistral before saving, then stored encrypted on the phone with Android Keystore. It never appears in logs or in full on screen.
+- **Costs are honest-ish.** Mistral's billing dashboard is Enterprise-only, so JapApp totals the actual audio seconds, tokens, and characters each request reports and turns that into a cost at current list prices. Treat it as a very good running estimate, not a bank statement.
+
+## What it's built with
+
+Native Android, Kotlin, and Jetpack Compose — no web wrapper, no clutter. The phone talks to Mistral for speech-to-text, translation, and speech; Google ML Kit reads API keys from photos on-device; Android's own text-to-speech is the safety net for playback.
+
+Under the hood that means: a continuous microphone with echo/noise handling, a voice-activity detector so silence doesn't get sent off for translation, a streaming WebSocket for live transcription, a small chat request for translation, text-to-speech with automatic fallback, a network watcher that retries gracefully, and a handful of unit tests for the pure logic. If you really want the wiring diagrams and file-by-file detail, it's all in [`docs/`](docs/).
+
+## Getting started
+
+**What you need**
+
+- An Android phone on **Android 9 through Android 16**.
+- A **Mistral API key** (from the Mistral console).
+- An internet connection for conversations.
+
+**Add your key**
+
+Open JapApp → **Settings** → **Mistral API key** → **Add / scan key**. Type or paste the key, or tap **Scan key** to photograph it. Check the wrapped key and character count, tap **Verify & save**, and you're in. You can also just tap **Start Conversation** — if no key is saved yet, JapApp asks for one first.
+
+**Build it yourself**
+
+```powershell
+.\gradlew.bat :app:assembleDebug
+adb install -r app\build\outputs\apk\debug\app-debug.apk
+```
+
+For the signed, minified release build, use `.\gradlew.bat :app:assembleRelease`; the APK lands in `app\build\outputs\apk\release\app-release.apk`. You'll need JDK 17 and the Android SDK, with `sdk.dir` set in `local.properties`.
+
+## Handy things to know
+
+- **Tap the bubble on either half** when auto-detection misses, or to jump in while the other person's translation is still playing. It stops the playback and listens for that language for up to nine seconds.
+- **Pause / End lives in the small centre pill** between the two halves, alongside history, swap, and (when auto-detect is off) a manual EN/日 toggle.
+- **The History button** shows the whole conversation with replay and copy buttons, plus the cost of this conversation and today's total.
+- **Settings → Tests** lets you check the microphone and both voices before you're relying on it in public.
+- **Past conversations aren't stored.** Close the conversation and the history is gone; only your settings, daily cost totals, and encrypted key stay on the phone.
+
+## Limits and housekeeping
+
+- Conversations need a working Mistral connection. When the network drops, JapApp shows *Reconnecting…* and retries; it does not pretend to translate offline.
+- OCR is best with a straight-on, glare-free photo of the key. It can mix up similar-looking characters, so check the field and character count before saving — Mistral verification catches anything wrong anyway.
+- The interface is portrait-only and tuned for a phone sitting between two people.
+- Cost figures use published list prices as of December 2026 and are an estimate.
+- Mistral handles speech recognition, translation, and the main voices; the phone's built-in voice is only a fallback if Mistral speech is unavailable.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Mattbatt84.
