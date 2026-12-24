@@ -192,6 +192,7 @@ fun JapAppRoot(viewModel: JapAppViewModel) {
                     viewModel.resetKeyValidation()
                     showApiKeyDialog = true
                 },
+                onGenerateKeyQr = { viewModel.generateApiKeyQrBitmap() },
                 onRemoveApiKey = viewModel::removeApiKey,
                 onTestMic = { testMicrophoneWithPermission() },
                 onTestVoice = viewModel::testVoice,

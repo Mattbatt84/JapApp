@@ -3,6 +3,18 @@
 All notable changes to JapApp are recorded here, newest first.
 A local Git repository is prepared for GitHub publication; rollback is by restoring the previous source/APK state or the prior release APK (see each entry).
 
+## 2026-12-24 — API key QR scan and Show QR (v1.6)
+
+- **Task:** Add offline API key QR support: **Scan QR** in the Add / scan key dialog and **Show QR** in Settings for a saved key (with security warning); bump to v1.6 (versionCode 7).
+- **Reason:** Make adding/transferring the Mistral key between group phones easier without typing; user-requested QR flow.
+- **Environment:** Local workspace, GitHub `Mattbatt84/JapApp`, connected wireless phone CPH1951 (Android 11). Signed release v1.6 built and installed on the new phone for verification.
+- **Files modified/created:** `app/build.gradle.kts` (`versionCode 7`, `versionName 1.6`, ZXing core 3.6.0 dependency), `app/proguard-rules.pro` (`-dontwarn java.awt.**`), new `qr/ApiKeyQr.kt` (ZXing `QRCodeWriter` to ARGB Bitmap; photo decode via `ImageDecoder`/`BitmapFactory` + `RGBLuminanceSource`/`MultiFormatReader` with TRY_HARDER; recycles bitmap; extracts key via `ApiKeyParser`), `ui/ApiKeyDialog.kt` (three buttons: Scan key (OCR), Scan QR, Paste; shared `TakePicture` launcher with OCR/QR mode; QR result fills key field for normal Verify & save), `ui/SettingsScreen.kt` (Show QR button when key configured; warning AlertDialog showing 250dp QR bitmap + masked key + raw-key warning; Remove key moved to full-width row), `ui/JapApp.kt` (`onGenerateKeyQr` wiring), `JapAppViewModel.kt` (`generateApiKeyQrBitmap` reading `ApiKeyStore.getKey()` without logging), `ui/AboutDialog.kt` (Version 1.6), new `test/.../qr/ApiKeyQrCodecTest.kt` (ZXing QR encode/decode roundtrip + key parser), `README.md`, `CHANGELOG.md`, `AGENTS.md`, root `JapApp.apk`.
+- **Functionality added:** Scan QR from a camera photo fills the key field and runs the existing verification/save flow; Show QR displays a QR of the stored key for another phone to scan; existing OCR key scan and Paste unchanged. QR is generated/decoded entirely offline on-device; raw key is inside the QR so a warning is shown; no key is logged.
+- **Configuration/database changes:** ZXing core dependency; no database or preference schema changes.
+- **Tests/validation:** `.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest` passed including QR roundtrip test; signed release v1.6 built and installed on CPH1951 (Android 11); home/UI verified; Scan QR button and Show QR dialog implemented. Not yet verified: scanning a real QR from a second phone screen (needs a saved key / second device) and full QR transfer between two phones.
+- **Outstanding/limitations:** QR payload is the raw Mistral key (anyone scanning gets it); QR decoding is photo-based via the system camera rather than a live in-app viewfinder; R8/minified QR behavior verified by unit test and release build, not yet by a real scan on the release APK.
+- **Rollback:** Remove `qr/ApiKeyQr.kt` and the QR buttons/dialog, remove ZXing dependency, restore versionCode 6/versionName 1.5 and previous root `JapApp.apk`.
+
 ## 2026-12-24 — Dutch primary language, direct Nederlands ↔ 日本語 (v1.5)
 
 - **Task:** Add Dutch (Nederlands) as a selectable primary/plain language that swaps with English, so the pair can be Nederlands ↔ 日本語 directly (and Nederlands ↔ Aussie); add English/Nederlands + 日本語/Aussie selectors on Home/Settings, Dutch flag/palette/status labels/tap bubble, Dutch Mistral TTS voices + Android `nl-NL` fallback, direct Dutch ↔ Japanese translation prompts with no English pivot, and bump to v1.5 (versionCode 6).

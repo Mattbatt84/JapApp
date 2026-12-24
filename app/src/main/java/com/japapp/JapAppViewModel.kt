@@ -230,6 +230,12 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
 
     fun hasApiKey(): Boolean = apiKeyStore.hasKey()
 
+    /** Generates an offline QR bitmap of the saved key for sharing with another phone. Never log the key. */
+    fun generateApiKeyQrBitmap(sizePx: Int = 640): android.graphics.Bitmap? {
+        val key = apiKeyStore.getKey() ?: return null
+        return runCatching { com.japapp.qr.ApiKeyQr.encode(key, sizePx) }.getOrNull()
+    }
+
     fun validateAndSaveApiKey(candidate: String) {
         val key = candidate.replace(Regex("\\s+"), "")
         if (key.isBlank()) {

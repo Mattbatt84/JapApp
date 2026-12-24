@@ -2,7 +2,7 @@
 
 **One phone, two languages, zero awkward pointing at menus.**
 
-**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v1.5, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
+**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v1.6, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
 
 JapApp turns an Android phone into a two-way interpreter you can drop on a table or bar between two people: **English or Nederlands ↔ 日本語** (plus **Aussie mode** for broad, colourful Australian English and a laugh). One half of the screen faces each person — the top half is flipped upside down so whoever is sitting across from you can read their side right-way-up. Talk normally. JapApp works out who is speaking, turns it into text, translates it, and says it back out loud in the other language, automatically.
 
@@ -60,7 +60,7 @@ Aussie and plain English use the same speech recogniser, so auto-detection can't
 - **Conversation history** — replay or copy any earlier line from the session, or clear it when you're done. History is temporary and lives only for that conversation.
 - **Tap-to-speak bubbles** — a clear, tappable mic bubble on each half that interrupts playback, listens straight away, and pins the language for that sentence.
 - **Cost tracking** — see what the current chat has cost, what the last chat cost, and today's running total. Figures are worked out from the actual usage Mistral reports at current list prices, and the daily total is saved on the device.
-- **No typing needed for setup** — add your Mistral API key by pasting it, typing it, or **scanning it with the camera** (on-device OCR reads the text from a photo and fills the key in for you to check).
+- **No typing needed for setup** — add your Mistral API key by pasting it, typing it, **scanning the key text with the camera** (on-device OCR), or **scanning a QR code**. If a phone already has the key saved, Settings → **Show QR** displays it as a QR so another phone can scan it instead of typing it again.
 - **Tune it to the room** — mic sensitivity, noise suppression, echo cancellation, silence wait time, voices, speeds, volume, text size, dark/light theme, screen brightness, keep-screen-awake, swap which language gets the rotated half, and history visibility.
 - **Connection and diagnostics at a glance** — internet and translation-service status on the home screen, plus latency figures, token/audio usage, provider info, error messages, a 3-second microphone test, and English/Japanese voice tests.
 - **Works offline-ish where it can** — the API key is stored encrypted on the phone, device text-to-speech is a built-in fallback, and OCR runs on-device. The actual speech recognition and translation use Mistral, so you do need a connection for a conversation.
@@ -126,7 +126,9 @@ On the home screen choose the upright side (**English** or **Nederlands**) and t
 
 **Add your key**
 
-Open JapApp → **Settings** → **Mistral API key** → **Add / scan key**. Type or paste the key, or tap **Scan key** to photograph it. Check the wrapped key and character count, tap **Verify & save**, and you're in. You can also just tap **Start Conversation** — if no key is saved yet, JapApp asks for one first. If you'd rather not install anything from here, ignore the build steps below and just grab **[JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)**.
+Open JapApp → **Settings** → **Mistral API key** → **Add / scan key**. Type or paste the key, tap **Scan key** to photograph the text on another screen, or tap **Scan QR** to read a QR code containing a key. Check the wrapped key and character count, tap **Verify & save**, and you're in. You can also just tap **Start Conversation** — if no key is saved yet, JapApp asks for one first.
+
+Got the key on one phone already? Settings → **Show QR** on that phone displays the saved key as a QR for another phone to scan with **Scan QR**. The QR contains the raw key, so only show it to your own phones and never post or screenshot it publicly. If you'd rather not install anything from here, ignore the build steps below and just grab **[JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)**.
 
 **Build it yourself**
 
@@ -144,6 +146,7 @@ For the signed, minified release build, use `.\gradlew.bat :app:assembleRelease`
 - **Pause / End lives in the small centre pill** between the two halves, alongside history, swap, and (when auto-detect is off) a manual EN/NL/日/AU toggle for the selected pair.
 - **The History button** shows the whole conversation with replay and copy buttons, plus the cost of this conversation and today's total.
 - **Settings → Tests** lets you check the microphone and both voices before you're relying on it in public.
+- **Settings → Show QR** is the quick way to move your Mistral key to another phone in the group: show the QR on the phone that has the key, scan it with **Scan QR** on the new phone, verify and save. QR generation and scanning are fully offline; the raw key is inside the QR, so keep it between your own devices.
 - **Past conversations aren't stored.** Close the conversation and the history is gone; only your settings, daily cost totals, and encrypted key stay on the phone.
 - **Aussie mode is for laughs and marketing.** The translator is deliberately loose, slang-heavy and sweary. In Aussie mode, plain speech defaults to English → Aussie; tap the Aussie side to go the other way. Japanese mode behaves exactly as before.
 - **Dutch voices** — Nederlands uses Mistral's Dutch preset voices (Willem, Lotte, Wouter) by default. If you switch to Device voice, the phone may need its Dutch (`nl-NL`) text-to-speech voice data installed/downloaded by Android; Mistral voices don't need anything extra. Live Dutch speech recognition/translation was added in v1.5 and is verified on the home screen, but a full Dutch ↔ 日本語 spoken conversation still needs a real-world test.

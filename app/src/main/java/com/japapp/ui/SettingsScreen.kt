@@ -1,6 +1,8 @@
 package com.japapp.ui
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,6 +28,7 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material3.AlertDialog
@@ -51,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -83,6 +87,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onUpdate: ((AppSettings) -> AppSettings) -> Unit,
     onOpenApiKeyDialog: () -> Unit,
+    onGenerateKeyQr: () -> Bitmap?,
     onRemoveApiKey: () -> Unit,
     onTestMic: () -> Unit,
     onTestVoice: (Language) -> Unit,
@@ -90,6 +95,7 @@ fun SettingsScreen(
     onRefreshConnection: () -> Unit,
 ) {
     var showRemoveKeyConfirm by remember { mutableStateOf(false) }
+    var keyQrBitmap by remember { mutableStateOf<Bitmap?>(null) }
     val primary = settings.primaryLanguage
     val companion = settings.companionLanguage
     val isAussie = companion == Language.AUSSIE
@@ -180,12 +186,24 @@ fun SettingsScreen(
                     }
                     if (apiKeyInfo.configured) {
                         OutlinedButton(
-                            onClick = { showRemoveKeyConfirm = true },
+                            onClick = { keyQrBitmap = onGenerateKeyQr() },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                         ) {
-                            Text("Remove key", fontSize = 13.sp, maxLines = 1)
+                            Icon(Icons.Default.QrCodeScanner, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Show QR", fontSize = 13.sp, maxLines = 1)
                         }
+                    }
+                }
+                if (apiKeyInfo.configured) {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = { showRemoveKeyConfirm = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 9.dp),
+                    ) {
+                        Text("Remove key", fontSize = 13.sp, maxLines = 1)
                     }
                 }
             }
@@ -595,6 +613,44 @@ fun SettingsScreen(
             dismissButton = {
                 TextButton(onClick = { showRemoveKeyConfirm = false }) {
                     Text("Cancel")
+                }
+            },
+        )
+    }
+
+    val qrBitmap = keyQrBitmap
+    if (qrBitmap != null) {
+        AlertDialog(
+            onDismissRequest = { keyQrBitmap = null },
+            title = { Text("Mistral API key QR") },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Image(
+                        bitmap = qrBitmap.asImageBitmap(),
+                        contentDescription = "QR code containing the saved Mistral API key",
+                        modifier = Modifier.size(250.dp),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "Saved key: ${apiKeyInfo.maskedKey ?: "••••••"}",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.5.sp,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "Warning: anyone who scans this QR gets your full Mistral API key. Only show it to your own phones and never post or screenshot it publicly.",
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 12.5.sp,
+                        lineHeight = 17.sp,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { keyQrBitmap = null }) {
+                    Text("Close")
                 }
             },
         )
