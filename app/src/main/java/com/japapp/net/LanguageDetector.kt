@@ -21,6 +21,7 @@ object LanguageDetector {
         val normalized = code.trim().lowercase()
         return when {
             normalized.startsWith("ja") || normalized.contains("japanese") -> Language.JAPANESE
+            normalized.startsWith("en-au") || normalized.contains("australian") -> Language.AUSSIE
             normalized.startsWith("en") || normalized.contains("english") -> Language.ENGLISH
             else -> null
         }

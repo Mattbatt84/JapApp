@@ -142,8 +142,12 @@ fun JapAppRoot(viewModel: JapAppViewModel) {
         when (screen) {
             Screen.HOME -> HomeScreen(
                 connection = connection,
+                companionLanguage = settings.companionLanguage,
                 todayCostUsd = todayCostUsd,
                 lastConversationCostUsd = lastConversationCostUsd,
+                onSelectCompanion = { language ->
+                    viewModel.updateSettings { it.copy(companionLanguage = language) }
+                },
                 onStartConversation = { beginConversation() },
                 onOpenSettings = { screen = Screen.SETTINGS },
                 onOpenAbout = { showAbout = true },

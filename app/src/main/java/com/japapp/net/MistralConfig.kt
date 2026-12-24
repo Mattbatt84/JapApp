@@ -32,6 +32,7 @@ object MistralVoices {
 
     const val DEFAULT_ENGLISH_VOICE_ID = "voice_1788"
     const val DEFAULT_JAPANESE_VOICE_ID = "voice_3133"
+    const val DEFAULT_AUSSIE_VOICE_ID = "voice_3149"
 
     val englishVoices = listOf(
         VoiceOption("voice_1788", "David · UK male", com.japapp.model.Language.ENGLISH),
@@ -54,7 +55,11 @@ object MistralVoices {
     )
 
     fun optionsFor(language: com.japapp.model.Language): List<VoiceOption> {
-        return if (language == com.japapp.model.Language.ENGLISH) englishVoices else japaneseVoices
+        return when (language) {
+            com.japapp.model.Language.ENGLISH,
+            com.japapp.model.Language.AUSSIE -> englishVoices
+            com.japapp.model.Language.JAPANESE -> japaneseVoices
+        }
     }
 
     fun labelFor(voiceId: String, language: com.japapp.model.Language): String {

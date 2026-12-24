@@ -2,9 +2,9 @@
 
 **One phone, two languages, zero awkward pointing at menus.**
 
-**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v1.3, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
+**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v1.4, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
 
-JapApp turns an Android phone into a two-way English ↔ 日本語 interpreter you can drop on a table or bar between two people. One half of the screen faces each person — the top half is flipped upside down so whoever is sitting across from you can read their side right-way-up. Talk normally. JapApp works out who is speaking, turns it into text, translates it, and says it back out loud in the other language, automatically.
+JapApp turns an Android phone into a two-way English ↔ 日本語 interpreter you can drop on a table or bar between two people — or flip it to **Aussie mode** for broad, colourful Australian English and a laugh. One half of the screen faces each person — the top half is flipped upside down so whoever is sitting across from you can read their side right-way-up. Talk normally. JapApp works out who is speaking, turns it into text, translates it, and says it back out loud in the other language, automatically.
 
 No button mashing between sentences. No typing. Just talk.
 
@@ -28,9 +28,21 @@ No button mashing between sentences. No typing. Just talk.
 - **Tap to speak bubbles** sit in each half — tap yours to say "this one's mine" and lock the next sentence to your language. Handy in a noisy bar, or when auto-detection guesses wrong.
 - The translation stays on screen so both people can check it, replay it, and keep the conversation moving.
 
+## Aussie mode (the joke one)
+
+On the home screen there's a selector: **日本語** or **Aussie**. Flick it to Aussie and the whole app changes gear:
+
+- The main-page graphics swap from the Mt Fuji / pagoda / cherry-blossom scene to an **Aussie outback sunset** — Uluru, eucalyptus trees, a kangaroo silhouette and the Southern Cross — and the subtitle becomes `English ↔ Aussie`.
+- The top rotated half becomes the **Aussie** side: Australian flag, green-and-gold colours, and statuses like “G'day — have a yarn”, “Havin' a squiz…”, “Chuckin' it through the translator…” and “Paused, ya legend”.
+- Speak plain English and it translates into **broad, colourful Australian slang** — “G'day”, “mate”, “cunt”, “bloody”, “no worries”, “servo”, “arvo”, “bottle-o”, “chuck a U-ey”, “ya legend” — then says it back. Swearing is part of the joke; it's colourful by design, so don't put it on the big screen at your nan's birthday unless she's into that.
+- Tap the **Tap to yarn** bubble on the Aussie side to pin the next sentence as Aussie, and it translates back into plain English.
+
+Aussie and plain English use the same speech recogniser, so auto-detection can't tell who's who: by default speech in Aussie mode is treated as **English → Aussie**, and the bubble switches that side to **Aussie → English** for the sentence. It uses an English Mistral voice by default (pick **Device voice** for the phone's `en-AU` voice if it has one). The mistral costs are identical to Japanese mode.
+
 ## Everything inside
 
 - **Two-language conversation screen** — split 50/50, top half rotated for the person opposite, big readable text, speaker flags, clear status messages for listening, thinking, translating, speaking, paused and reconnecting.
+- **Japanese and Aussie modes** — switchable on the home screen; each mode has its own scenery, flag, colours, statuses, tap bubble, translation style and voice.
 - **Automatic language detection** — English and Japanese are picked up on the fly. Tap-to-speak bubbles force a language whenever you want to be sure.
 - **Live transcription** — words appear while you speak using Mistral's realtime speech recognition, with a file-based fallback if the live stream drops.
 - **Natural translation** — choose **Fast** for quick replies or **Natural** for a bit more context, and pick polite or casual Japanese to suit who you're talking to.
@@ -113,11 +125,13 @@ For the signed, minified release build, use `.\gradlew.bat :app:assembleRelease`
 
 ## Handy things to know
 
+- **Switch mode on the home screen** — 日本語 for the Japanese interpreter, Aussie for the outback graphics and colourful Australian English. The choice is saved.
 - **Tap the bubble on either half** when auto-detection misses, or to jump in while the other person's translation is still playing. It stops the playback and listens for that language for up to nine seconds.
 - **Pause / End lives in the small centre pill** between the two halves, alongside history, swap, and (when auto-detect is off) a manual EN/日 toggle.
 - **The History button** shows the whole conversation with replay and copy buttons, plus the cost of this conversation and today's total.
 - **Settings → Tests** lets you check the microphone and both voices before you're relying on it in public.
 - **Past conversations aren't stored.** Close the conversation and the history is gone; only your settings, daily cost totals, and encrypted key stay on the phone.
+- **Aussie mode is for laughs and marketing.** The translator is deliberately loose, slang-heavy and sweary. In Aussie mode, plain speech defaults to English → Aussie; tap the Aussie side to go the other way. Japanese mode behaves exactly as before.
 
 ## Limits and housekeeping
 

@@ -26,6 +26,7 @@ import com.japapp.model.DiagnosticsUiState
 import com.japapp.model.Language
 import com.japapp.model.ServiceStatus
 import com.japapp.model.TranscriptionResult
+import com.japapp.model.translationTarget
 import com.japapp.net.CostEstimator
 import com.japapp.net.LanguageDetector
 import com.japapp.net.MissingApiKeyException
@@ -177,6 +178,14 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         val previous = settingsRepository.settings.value
         settingsRepository.update(transform)
         val updated = settingsRepository.settings.value
+        if (previous.companionLanguage != updated.companionLanguage) {
+            _conversation.update { it.copy(manualInputLanguage = Language.ENGLISH, armedSpeaker = null) }
+            clearArmedState()
+            cancelPrefetchedHandle()
+            if (_conversation.value.active && !_conversation.value.paused) {
+                prewarmRealtime()
+            }
+        }
         if (previous.autoLanguageDetection != updated.autoLanguageDetection) {
             cancelPrefetchedHandle()
             if (_conversation.value.active && !_conversation.value.paused) {
@@ -196,8 +205,9 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun toggleManualInputLanguage() {
+        val companion = settingsRepository.settings.value.companionLanguage
         _conversation.update { s ->
-            s.copy(manualInputLanguage = if (s.manualInputLanguage == Language.ENGLISH) Language.JAPANESE else Language.ENGLISH)
+            s.copy(manualInputLanguage = if (s.manualInputLanguage == Language.ENGLISH) companion else Language.ENGLISH)
         }
         cancelPrefetchedHandle()
         if (_conversation.value.active && !_conversation.value.paused) {
@@ -760,16 +770,16 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         val speaker = _conversation.value.activeSpeaker
         _conversation.update { s ->
             if (!s.active) s else {
-                val (englishStatus, japaneseStatus) = when (speaker) {
+                val (englishStatus, companionStatus) = when (speaker) {
                     Language.ENGLISH -> ConversationStatus.READY to ConversationStatus.PROCESSING
-                    Language.JAPANESE -> ConversationStatus.PROCESSING to ConversationStatus.READY
                     null -> ConversationStatus.PROCESSING to ConversationStatus.PROCESSING
+                    else -> ConversationStatus.PROCESSING to ConversationStatus.READY
                 }
                 s.copy(
                     recordingSpeech = false,
                     inputLevel = 0f,
                     statusEnglish = englishStatus,
-                    statusJapanese = japaneseStatus,
+                    statusJapanese = companionStatus,
                 )
             }
         }
@@ -818,9 +828,14 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
                 onRealtimeError(handle, error)
             }
         }
+        val companion = settingsRepository.settings.value.companionLanguage
+        val effectivePinned = forcedLanguage ?: when {
+            companion == Language.AUSSIE -> Language.ENGLISH
+            else -> currentPinnedLanguage()
+        }
         val session = runCatching {
             mistral.newRealtimeSession(
-                pinnedLanguage = forcedLanguage ?: currentPinnedLanguage(),
+                pinnedLanguage = effectivePinned,
                 shortlist = listOf("en", "ja"),
                 listener = listener,
             )
@@ -899,26 +914,29 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
             handle.interim.toString()
         }
         if (snapshot.isBlank() || snapshot.none { it.isLetter() }) return
-        val autoDetect = settingsRepository.settings.value.autoLanguageDetection
-        val language = handle.forcedLanguage ?: if (autoDetect) {
-            LanguageDetector.detect(snapshot)
-        } else {
-            currentPinnedLanguage() ?: LanguageDetector.detect(snapshot)
+        val currentSettings = settingsRepository.settings.value
+        val autoDetect = currentSettings.autoLanguageDetection
+        val companion = currentSettings.companionLanguage
+        val language = handle.forcedLanguage ?: when {
+            companion == Language.AUSSIE -> if (autoDetect) Language.ENGLISH else _conversation.value.manualInputLanguage
+            autoDetect -> LanguageDetector.detect(snapshot)
+            else -> currentPinnedLanguage() ?: LanguageDetector.detect(snapshot)
         }
         _conversation.update { s ->
             if (!s.active || s.paused) return@update s
             if (utteranceId != currentUtteranceId) return@update s
             val recording = s.recordingSpeech
-            when (language) {
-                Language.ENGLISH -> s.copy(
+            if (language == Language.ENGLISH) {
+                s.copy(
                     activeSpeaker = Language.ENGLISH,
                     interimEnglish = snapshot,
                     interimJapanese = "",
                     statusEnglish = if (recording) ConversationStatus.LISTENING else ConversationStatus.READY,
                     statusJapanese = ConversationStatus.PROCESSING,
                 )
-                Language.JAPANESE -> s.copy(
-                    activeSpeaker = Language.JAPANESE,
+            } else {
+                s.copy(
+                    activeSpeaker = language,
                     interimEnglish = "",
                     interimJapanese = snapshot,
                     statusEnglish = ConversationStatus.PROCESSING,
@@ -992,8 +1010,11 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
             }
             try {
                 val wav = PcmUtils.pcm16ToWav(item.pcm, MistralConfig.AUDIO_SAMPLE_RATE, 1)
-                val langHint = item.forcedLanguage?.code
-                    ?: if (!settingsNow.autoLanguageDetection) currentPinnedLanguage()?.code else null
+                val langHint = item.forcedLanguage?.code ?: when {
+                    settingsNow.companionLanguage == Language.AUSSIE -> "en"
+                    !settingsNow.autoLanguageDetection -> currentPinnedLanguage()?.code
+                    else -> null
+                }
                 sttResult = withReconnect("Speech recognition") {
                     mistral.transcribeWav(wav, langHint)
                 }
@@ -1009,8 +1030,20 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         val sttMs = ((System.nanoTime() - speechEndedAt) / 1_000_000L).coerceAtLeast(1L)
         val settings = settingsRepository.settings.value
         val manualLanguage = _conversation.value.manualInputLanguage
-        val language = item.forcedLanguage
-            ?: if (settings.autoLanguageDetection) stt.language else manualLanguage
+        val companion = settings.companionLanguage
+        val language = item.forcedLanguage ?: when {
+            companion == Language.AUSSIE -> {
+                if (settings.autoLanguageDetection) {
+                    Language.ENGLISH
+                } else if (manualLanguage == Language.AUSSIE) {
+                    Language.AUSSIE
+                } else {
+                    Language.ENGLISH
+                }
+            }
+            settings.autoLanguageDetection -> stt.language
+            else -> manualLanguage
+        }
         val sourceText = stt.text.trim()
         if (sourceText.isBlank()) {
             resetStatusesIfLatest(item, ConversationStatus.READY, ConversationStatus.READY)
@@ -1030,8 +1063,8 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         _conversation.update { s ->
             if (item.id != currentUtteranceId) return@update s
             if (!s.active) return@update s
-            when (language) {
-                Language.ENGLISH -> s.copy(
+            if (language == Language.ENGLISH) {
+                s.copy(
                     activeSpeaker = Language.ENGLISH,
                     interimEnglish = sourceText,
                     interimJapanese = "",
@@ -1040,8 +1073,9 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
                     errorMessage = null,
                     reconnecting = false,
                 )
-                Language.JAPANESE -> s.copy(
-                    activeSpeaker = Language.JAPANESE,
+            } else {
+                s.copy(
+                    activeSpeaker = language,
                     interimEnglish = "",
                     interimJapanese = sourceText,
                     statusEnglish = ConversationStatus.TRANSLATING,
@@ -1052,12 +1086,18 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
             }
         }
 
-        val target = language.other
+        val target = translationTarget(language, companion)
         val recentTurns = _conversation.value.history.takeLast(4)
         val translationStarted = System.nanoTime()
         val translation = try {
             withReconnect("Translation") {
-                mistral.translate(sourceText, language, settings, recentTurns)
+                mistral.translate(
+                    text = sourceText,
+                    sourceLanguage = language,
+                    settings = settings,
+                    recentTurns = recentTurns,
+                    manualTargetOverride = target,
+                )
             }
         } catch (ce: CancellationException) {
             throw ce
@@ -1087,6 +1127,7 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
             original = sourceText,
             translated = translation.text,
             timestampMs = System.currentTimeMillis(),
+            targetLanguage = target,
             sttMs = sttMs,
             translationMs = translationMs,
             ttsMs = 0L,
@@ -1108,12 +1149,13 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
                 activeSpeaker = if (latest) null else s.activeSpeaker,
             )
             if (!latest) return@update updated
-            when (target) {
-                Language.ENGLISH -> updated.copy(
+            if (target == Language.ENGLISH) {
+                updated.copy(
                     statusEnglish = if (wantAutoPlay) ConversationStatus.TRANSLATING else ConversationStatus.READY,
                     statusJapanese = ConversationStatus.READY,
                 )
-                Language.JAPANESE -> updated.copy(
+            } else {
+                updated.copy(
                     statusEnglish = ConversationStatus.READY,
                     statusJapanese = if (wantAutoPlay) ConversationStatus.TRANSLATING else ConversationStatus.READY,
                 )
@@ -1344,10 +1386,10 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun testVoice(language: Language) {
-        val sample = if (language == Language.ENGLISH) {
-            "Hello! This is a test of the English voice."
-        } else {
-            "こんにちは。日本語の音声テストです。"
+        val sample = when (language) {
+            Language.ENGLISH -> "Hello! This is a test of the English voice."
+            Language.JAPANESE -> "こんにちは。日本語の音声テストです。"
+            Language.AUSSIE -> "G'day cunt, this is a bloody ripper test of the Aussie voice."
         }
         viewModelScope.launch {
             _diagnostics.update { it.copy(voiceTestMessage = "Testing ${language.englishName} voice...") }

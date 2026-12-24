@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Mic
@@ -46,24 +47,28 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.japapp.model.ConnectionUiState
+import com.japapp.model.Language
 import com.japapp.net.CostEstimator
 
 @Composable
 fun HomeScreen(
     connection: ConnectionUiState,
+    companionLanguage: Language,
     todayCostUsd: Double,
     lastConversationCostUsd: Double,
+    onSelectCompanion: (Language) -> Unit,
     onStartConversation: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
     onRefreshConnection: () -> Unit,
 ) {
+    val isAussie = companionLanguage == Language.AUSSIE
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF07162B))
+            .background(if (isAussie) Color(0xFF1A1035) else Color(0xFF07162B))
     ) {
-        ScenicBackground(Modifier.fillMaxSize())
+        ScenicBackground(Modifier.fillMaxSize(), aussie = isAussie)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -108,19 +113,49 @@ fun HomeScreen(
             )
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
+                LanguageFlag(Language.ENGLISH, Modifier.width(28.dp).height(19.dp))
+                Spacer(Modifier.width(8.dp))
                 Text("English", color = Color(0xFFDCE9FF), fontSize = 19.sp, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.width(10.dp))
                 Text("↔", color = Color(0xFF9EC5FF), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(10.dp))
-                Text("日本語", color = Color(0xFFE7DBFF), fontSize = 19.sp, fontWeight = FontWeight.Medium)
+                LanguageFlag(companionLanguage, Modifier.width(28.dp).height(19.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = companionLanguage.nativeName,
+                    color = if (isAussie) Color(0xFFFFE08A) else Color(0xFFE7DBFF),
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Medium,
+                )
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Live English · 日本語 interpreter",
+                text = if (isAussie) "G'day — live English ↔ Aussie interpreter" else "Live English · 日本語 interpreter",
                 color = Color.White.copy(alpha = 0.62f),
                 fontSize = 13.sp,
                 letterSpacing = 0.4.sp,
             )
+            Spacer(Modifier.height(14.dp))
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(0x66000000))
+                    .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(50))
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CompanionOption(
+                    language = Language.JAPANESE,
+                    selected = !isAussie,
+                    onClick = { onSelectCompanion(Language.JAPANESE) },
+                )
+                CompanionOption(
+                    language = Language.AUSSIE,
+                    selected = isAussie,
+                    onClick = { onSelectCompanion(Language.AUSSIE) },
+                )
+            }
 
             Spacer(Modifier.weight(0.26f))
 
@@ -136,7 +171,7 @@ fun HomeScreen(
             )
             Spacer(Modifier.height(5.dp))
             Text(
-                text = "Tap once and speak naturally — either language works",
+                text = if (isAussie) "Tap once and have a yarn — G'day or plain English works" else "Tap once and speak naturally — either language works",
                 color = Color.White.copy(alpha = 0.7f),
                 fontSize = 12.5.sp,
                 textAlign = TextAlign.Center,
@@ -186,6 +221,32 @@ fun HomeScreen(
             }
             Spacer(Modifier.height(16.dp))
         }
+    }
+}
+
+@Composable
+private fun CompanionOption(
+    language: Language,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(50)
+    Row(
+        modifier = Modifier
+            .clip(shape)
+            .background(if (selected) Color.White.copy(alpha = 0.93f) else Color.Transparent)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LanguageFlag(language, Modifier.width(24.dp).height(16.dp))
+        Spacer(Modifier.width(7.dp))
+        Text(
+            text = if (language == Language.AUSSIE) "Aussie" else "日本語",
+            color = if (selected) Color(0xFF0B1B33) else Color.White.copy(alpha = 0.88f),
+            fontSize = 14.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+        )
     }
 }
 

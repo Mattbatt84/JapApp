@@ -208,7 +208,11 @@ class TtsService(
         onPlaybackStart: () -> Unit,
     ): AndroidTtsOutcome = withContext(Dispatchers.Main.immediate) {
         val engine = ensureTts() ?: return@withContext AndroidTtsOutcome(false, 0L, "Device TTS unavailable")
-        val primaryLocale = if (language == Language.JAPANESE) Locale.JAPAN else Locale.UK
+        val primaryLocale = when (language) {
+            Language.JAPANESE -> Locale.JAPAN
+            Language.AUSSIE -> Locale("en", "AU")
+            Language.ENGLISH -> Locale.UK
+        }
         var langResult = engine.setLanguage(primaryLocale)
         if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
             val fallbackLocale = if (language == Language.JAPANESE) Locale.JAPANESE else Locale.ENGLISH

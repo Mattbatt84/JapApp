@@ -27,6 +27,8 @@ class LanguageDetectorTest {
         assertEquals(Language.JAPANESE, LanguageDetector.fromCode("ja-JP"))
         assertEquals(Language.ENGLISH, LanguageDetector.fromCode("en"))
         assertEquals(Language.ENGLISH, LanguageDetector.fromCode("en-GB"))
+        assertEquals(Language.AUSSIE, LanguageDetector.fromCode("en-AU"))
+        assertEquals(Language.AUSSIE, LanguageDetector.fromCode("australian"))
     }
 
     @Test

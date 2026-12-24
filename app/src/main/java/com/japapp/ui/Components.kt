@@ -106,8 +106,48 @@ fun UkFlag(modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun AustralianFlag(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val corner = CornerRadius(h * 0.16f, h * 0.16f)
+        val clip = Path().apply {
+            addRoundRect(RoundRect(0f, 0f, w, h, corner))
+        }
+        clipPath(clip) {
+            drawRect(Color(0xFF012169))
+            val cw = w * 0.5f
+            val ch = h * 0.5f
+            val cantonClip = Path().apply { addRect(Rect(0f, 0f, cw, ch)) }
+            clipPath(cantonClip) {
+                drawRect(Color(0xFF012169), topLeft = Offset.Zero, size = Size(cw, ch))
+                drawLine(Color.White, Offset(0f, 0f), Offset(cw, ch), strokeWidth = ch * 0.24f, cap = StrokeCap.Square)
+                drawLine(Color.White, Offset(cw, 0f), Offset(0f, ch), strokeWidth = ch * 0.24f, cap = StrokeCap.Square)
+                drawLine(Color(0xFFC8102E), Offset(0f, 0f), Offset(cw, ch), strokeWidth = ch * 0.08f, cap = StrokeCap.Square)
+                drawLine(Color(0xFFC8102E), Offset(cw, 0f), Offset(0f, ch), strokeWidth = ch * 0.08f, cap = StrokeCap.Square)
+                drawRect(Color.White, topLeft = Offset(cw / 2f - ch * 0.17f, 0f), size = Size(ch * 0.34f, ch))
+                drawRect(Color.White, topLeft = Offset(0f, ch / 2f - ch * 0.17f), size = Size(cw, ch * 0.34f))
+                drawRect(Color(0xFFC8102E), topLeft = Offset(cw / 2f - ch * 0.10f, 0f), size = Size(ch * 0.20f, ch))
+                drawRect(Color(0xFFC8102E), topLeft = Offset(0f, ch / 2f - ch * 0.10f), size = Size(cw, ch * 0.20f))
+            }
+            // Commonwealth Star and Southern Cross
+            drawCircle(Color.White, radius = h * 0.075f, center = Offset(w * 0.25f, h * 0.75f))
+            drawCircle(Color.White, radius = h * 0.050f, center = Offset(w * 0.76f, h * 0.28f))
+            drawCircle(Color.White, radius = h * 0.065f, center = Offset(w * 0.82f, h * 0.50f))
+            drawCircle(Color.White, radius = h * 0.055f, center = Offset(w * 0.72f, h * 0.62f))
+            drawCircle(Color.White, radius = h * 0.050f, center = Offset(w * 0.88f, h * 0.74f))
+            drawCircle(Color.White, radius = h * 0.045f, center = Offset(w * 0.65f, h * 0.86f))
+        }
+    }
+}
+
+@Composable
 fun LanguageFlag(language: Language, modifier: Modifier = Modifier) {
-    if (language == Language.JAPANESE) JapanFlag(modifier) else UkFlag(modifier)
+    when (language) {
+        Language.JAPANESE -> JapanFlag(modifier)
+        Language.AUSSIE -> AustralianFlag(modifier)
+        Language.ENGLISH -> UkFlag(modifier)
+    }
 }
 
 @Composable
@@ -317,7 +357,12 @@ fun ConnectionPill(
 }
 
 @Composable
-fun ScenicBackground(modifier: Modifier = Modifier) {
+fun ScenicBackground(modifier: Modifier = Modifier, aussie: Boolean = false) {
+    if (aussie) AussieScenicBackground(modifier) else JapaneseScenicBackground(modifier)
+}
+
+@Composable
+private fun JapaneseScenicBackground(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val w = size.width
         val h = size.height
@@ -444,6 +489,179 @@ fun ScenicBackground(modifier: Modifier = Modifier) {
             size = size,
         )
     }
+}
+
+@Composable
+private fun AussieScenicBackground(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Color(0xFF1A1035), Color(0xFF6B2340), Color(0xFFD95B2B), Color(0xFFF2A64B)),
+                startY = 0f,
+                endY = h * 0.74f,
+            ),
+            size = size,
+        )
+        // Stars
+        listOf(
+            0.12f to 0.08f, 0.28f to 0.05f, 0.44f to 0.10f, 0.62f to 0.06f,
+            0.90f to 0.08f, 0.08f to 0.20f, 0.36f to 0.18f, 0.18f to 0.28f,
+        ).forEachIndexed { index, (x, y) ->
+            drawCircle(
+                color = Color(0xFFFFF7E6).copy(alpha = 0.75f),
+                radius = w * (0.0035f + (index % 3) * 0.0015f),
+                center = Offset(w * x, h * y),
+            )
+        }
+        // Southern Cross
+        listOf(
+            0.76f to 0.12f, 0.82f to 0.19f, 0.70f to 0.21f, 0.78f to 0.27f, 0.885f to 0.24f,
+        ).forEach { (x, y) ->
+            drawCircle(Color(0xFFFFF7E6).copy(alpha = 0.95f), radius = w * 0.0065f, center = Offset(w * x, h * y))
+        }
+        // Setting sun
+        val sunCenter = Offset(w * 0.68f, h * 0.54f)
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0x99FFD166), Color.Transparent),
+                center = sunCenter,
+                radius = w * 0.38f,
+            ),
+            radius = w * 0.38f,
+            center = sunCenter,
+        )
+        drawCircle(Color(0xFFFFE3A3), radius = w * 0.115f, center = sunCenter)
+
+        // Distant ridge
+        val ridge = Path().apply {
+            moveTo(0f, h * 0.66f)
+            cubicTo(w * 0.20f, h * 0.60f, w * 0.35f, h * 0.64f, w * 0.50f, h * 0.61f)
+            cubicTo(w * 0.70f, h * 0.57f, w * 0.85f, h * 0.64f, w, h * 0.60f)
+            lineTo(w, h)
+            lineTo(0f, h)
+            close()
+        }
+        drawPath(ridge, Color(0xFF3B1714).copy(alpha = 0.95f))
+
+        // Uluru
+        val uluru = Path().apply {
+            moveTo(w * 0.12f, h * 0.74f)
+            cubicTo(w * 0.20f, h * 0.70f, w * 0.31f, h * 0.56f, w * 0.40f, h * 0.48f)
+            cubicTo(w * 0.47f, h * 0.42f, w * 0.58f, h * 0.43f, w * 0.63f, h * 0.50f)
+            cubicTo(w * 0.70f, h * 0.60f, w * 0.76f, h * 0.69f, w * 0.85f, h * 0.74f)
+            close()
+        }
+        drawPath(
+            path = uluru,
+            brush = Brush.verticalGradient(
+                colors = listOf(Color(0xFF8A3B22), Color(0xFF4A1A12), Color(0xFF2A0D0A)),
+                startY = h * 0.42f,
+                endY = h * 0.74f,
+            ),
+        )
+        val uluruHighlight = Path().apply {
+            moveTo(w * 0.38f, h * 0.52f)
+            quadraticBezierTo(w * 0.44f, h * 0.46f, w * 0.53f, h * 0.47f)
+            quadraticBezierTo(w * 0.48f, h * 0.54f, w * 0.42f, h * 0.62f)
+            close()
+        }
+        drawPath(uluruHighlight, Color(0xFFE58A4E).copy(alpha = 0.35f))
+
+        // Ground
+        val ground = Path().apply {
+            moveTo(0f, h * 0.74f)
+            cubicTo(w * 0.30f, h * 0.70f, w * 0.65f, h * 0.76f, w, h * 0.71f)
+            lineTo(w, h)
+            lineTo(0f, h)
+            close()
+        }
+        drawPath(
+            path = ground,
+            brush = Brush.verticalGradient(
+                colors = listOf(Color(0xFF3A1510), Color(0xFF140607)),
+                startY = h * 0.70f,
+                endY = h,
+            ),
+        )
+
+        // Eucalyptus silhouettes
+        drawEucalyptus(
+            startX = w * 0.08f,
+            baseY = h * 0.73f,
+            height = h * 0.25f,
+            lean = 0.03f * w,
+            leafColor = Color(0xFF16231A),
+            trunkColor = Color(0xFF1E1410),
+        )
+        drawEucalyptus(
+            startX = w * 0.93f,
+            baseY = h * 0.72f,
+            height = h * 0.22f,
+            lean = -0.035f * w,
+            leafColor = Color(0xFF16231A),
+            trunkColor = Color(0xFF1E1410),
+        )
+        drawKangaroo(centerX = w * 0.76f, groundY = h * 0.80f, unit = w * 0.045f)
+
+        // Bottom vignette for controls
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Color.Transparent, Color(0xCC1A0A08), Color(0xEE120605)),
+                startY = h * 0.50f,
+                endY = h,
+            ),
+            size = size,
+        )
+    }
+}
+
+private fun DrawScope.drawEucalyptus(
+    startX: Float,
+    baseY: Float,
+    height: Float,
+    lean: Float,
+    leafColor: Color,
+    trunkColor: Color,
+) {
+    val topX = startX + lean
+    val topY = baseY - height
+    drawLine(
+        color = trunkColor,
+        start = Offset(startX, baseY),
+        end = Offset(topX, topY),
+        strokeWidth = height * 0.055f,
+        cap = StrokeCap.Round,
+    )
+    val branches = listOf(
+        Triple(topX, topY, 0.16f),
+        Triple(topX - height * 0.10f, topY + height * 0.18f, 0.13f),
+        Triple(topX + height * 0.10f, topY + height * 0.22f, 0.12f),
+        Triple(topX, topY + height * 0.36f, 0.10f),
+    )
+    branches.forEach { (x, y, r) ->
+        drawCircle(leafColor, radius = height * r, center = Offset(x - height * 0.05f, y))
+        drawCircle(leafColor.copy(alpha = 0.85f), radius = height * r * 0.75f, center = Offset(x + height * 0.05f, y + height * 0.03f))
+    }
+}
+
+private fun DrawScope.drawKangaroo(centerX: Float, groundY: Float, unit: Float) {
+    val c = Color(0xFF120A08)
+    drawOval(c, topLeft = Offset(centerX - unit * 0.55f, groundY - unit * 0.9f), size = Size(unit * 1.15f, unit * 0.62f))
+    drawCircle(c, radius = unit * 0.30f, center = Offset(centerX - unit * 0.18f, groundY - unit * 0.32f))
+    drawLine(c, Offset(centerX - unit * 0.18f, groundY - unit * 0.30f), Offset(centerX - unit * 0.22f, groundY), strokeWidth = unit * 0.14f, cap = StrokeCap.Round)
+    drawLine(c, Offset(centerX - unit * 0.03f, groundY - unit * 0.28f), Offset(centerX + unit * 0.12f, groundY), strokeWidth = unit * 0.12f, cap = StrokeCap.Round)
+    drawLine(c, Offset(centerX + unit * 0.28f, groundY - unit * 0.62f), Offset(centerX + unit * 0.52f, groundY - unit * 1.22f), strokeWidth = unit * 0.22f, cap = StrokeCap.Round)
+    drawOval(c, topLeft = Offset(centerX + unit * 0.40f, groundY - unit * 1.42f), size = Size(unit * 0.48f, unit * 0.28f))
+    drawLine(c, Offset(centerX + unit * 0.48f, groundY - unit * 1.38f), Offset(centerX + unit * 0.44f, groundY - unit * 1.62f), strokeWidth = unit * 0.07f, cap = StrokeCap.Round)
+    drawLine(c, Offset(centerX + unit * 0.55f, groundY - unit * 1.38f), Offset(centerX + unit * 0.60f, groundY - unit * 1.62f), strokeWidth = unit * 0.07f, cap = StrokeCap.Round)
+    val tail = Path().apply {
+        moveTo(centerX - unit * 0.55f, groundY - unit * 0.55f)
+        quadraticBezierTo(centerX - unit * 1.25f, groundY - unit * 0.35f, centerX - unit * 1.55f, groundY - unit * 0.02f)
+    }
+    drawPath(tail, c, style = Stroke(width = unit * 0.18f, cap = StrokeCap.Round))
+    drawLine(c, Offset(centerX + unit * 0.22f, groundY - unit * 0.40f), Offset(centerX + unit * 0.44f, groundY - unit * 0.52f), strokeWidth = unit * 0.08f, cap = StrokeCap.Round)
 }
 
 private fun DrawScope.drawPagoda(centerX: Float, baseY: Float, unit: Float) {

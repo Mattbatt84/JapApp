@@ -58,7 +58,7 @@ fun AboutDialog(onDismiss: () -> Unit) {
         text = {
             Column {
                 Text(
-                    text = "Real-time English ↔ 日本語 voice interpreter.",
+                    text = "Real-time English ↔ 日本語 / Aussie voice interpreter.",
                     color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -72,14 +72,14 @@ fun AboutDialog(onDismiss: () -> Unit) {
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "The upper half faces the other speaker and is rotated 180°, so both people can read their own language from their side of the phone. History, diagnostics and voice tests are available for the current session.",
+                    text = "The upper half faces the other speaker and is rotated 180°, so both people can read their own language from their side of the phone. Switch the companion language on the home screen between 日本語 and Aussie (colourful Australian slang for a laugh). History, diagnostics and voice tests are available for the current session.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "Version 1.3 · Personal build · Mistral-powered transcription, translation and speech.",
+                    text = "Version 1.4 · Personal build · Mistral-powered transcription, translation and speech.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
                     lineHeight = 17.sp,

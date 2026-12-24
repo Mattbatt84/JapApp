@@ -90,6 +90,8 @@ fun SettingsScreen(
     onRefreshConnection: () -> Unit,
 ) {
     var showRemoveKeyConfirm by remember { mutableStateOf(false) }
+    val companion = settings.companionLanguage
+    val isAussie = companion == Language.AUSSIE
     val background = MaterialTheme.colorScheme.background
     LazyColumn(
         modifier = Modifier
@@ -189,6 +191,26 @@ fun SettingsScreen(
 
         item {
             SettingsCard(
+                title = "Languages",
+                subtitle = "Second half of the conversation; also switchable on the home screen",
+            ) {
+                SegmentedRow(
+                    title = "Companion language",
+                    description = "English stays on the other half. Aussie is a playful slang/stralian mode for a laugh.",
+                    options = listOf(
+                        "日本語" to (companion == Language.JAPANESE),
+                        "Aussie" to (companion == Language.AUSSIE),
+                    ),
+                ) { index ->
+                    onUpdate {
+                        it.copy(companionLanguage = if (index == 0) Language.JAPANESE else Language.AUSSIE)
+                    }
+                }
+            }
+        }
+
+        item {
+            SettingsCard(
                 title = "Speech recognition",
                 subtitle = "Continuous microphone capture and voice activity detection",
             ) {
@@ -224,7 +246,7 @@ fun SettingsScreen(
 
                 SwitchRow(
                     title = "Automatic language detection",
-                    description = "Detect English or Japanese automatically. Turn off to choose the input language from the conversation screen.",
+                    description = "Detect the spoken language automatically. Turn off to choose the input language from the conversation screen. Aussie mode treats plain speech as English and uses the Aussie tap bubble for the other way.",
                     checked = settings.autoLanguageDetection,
                 ) { checked -> onUpdate { it.copy(autoLanguageDetection = checked) } }
             }
@@ -233,7 +255,7 @@ fun SettingsScreen(
         item {
             SettingsCard(
                 title = "Translation",
-                subtitle = "Mistral language models for English ↔ 日本語",
+                subtitle = "Mistral language models for English ↔ ${companion.nativeName}",
             ) {
                 SegmentedRow(
                     title = "Translation mode",
@@ -248,17 +270,27 @@ fun SettingsScreen(
                     }
                 }
 
-                SegmentedRow(
-                    title = "Japanese style",
-                    description = "Voice and tone used when translating into Japanese",
-                    options = listOf(
-                        "Polite" to (settings.japaneseStyle == JapaneseStyle.POLITE),
-                        "Casual" to (settings.japaneseStyle == JapaneseStyle.CASUAL),
-                    ),
-                ) { index ->
-                    onUpdate {
-                        it.copy(japaneseStyle = if (index == 0) JapaneseStyle.POLITE else JapaneseStyle.CASUAL)
+                if (!isAussie) {
+                    SegmentedRow(
+                        title = "Japanese style",
+                        description = "Voice and tone used when translating into Japanese",
+                        options = listOf(
+                            "Polite" to (settings.japaneseStyle == JapaneseStyle.POLITE),
+                            "Casual" to (settings.japaneseStyle == JapaneseStyle.CASUAL),
+                        ),
+                    ) { index ->
+                        onUpdate {
+                            it.copy(japaneseStyle = if (index == 0) JapaneseStyle.POLITE else JapaneseStyle.CASUAL)
+                        }
                     }
+                } else {
+                    Text(
+                        text = "Aussie mode translates into colourful broad Australian English (including swearing) for a laugh — no extra style setting needed.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        modifier = Modifier.padding(vertical = 6.dp),
+                    )
                 }
 
                 SwitchRow(
@@ -294,14 +326,25 @@ fun SettingsScreen(
                         voice.label to { onUpdate { it.copy(englishVoiceId = voice.id) } }
                     },
                 )
-                DropdownRow(
-                    title = "Japanese voice",
-                    description = "Voice used for spoken Japanese",
-                    selectedLabel = MistralVoices.labelFor(settings.japaneseVoiceId, Language.JAPANESE),
-                    options = MistralVoices.japaneseVoices.map { voice ->
-                        voice.label to { onUpdate { it.copy(japaneseVoiceId = voice.id) } }
-                    },
-                )
+                if (isAussie) {
+                    DropdownRow(
+                        title = "Aussie voice",
+                        description = "Voice used for spoken Aussie translations (English preset or device voice)",
+                        selectedLabel = MistralVoices.labelFor(settings.aussieVoiceId, Language.AUSSIE),
+                        options = MistralVoices.englishVoices.map { voice ->
+                            voice.label to { onUpdate { it.copy(aussieVoiceId = voice.id) } }
+                        },
+                    )
+                } else {
+                    DropdownRow(
+                        title = "Japanese voice",
+                        description = "Voice used for spoken Japanese",
+                        selectedLabel = MistralVoices.labelFor(settings.japaneseVoiceId, Language.JAPANESE),
+                        options = MistralVoices.japaneseVoices.map { voice ->
+                            voice.label to { onUpdate { it.copy(japaneseVoiceId = voice.id) } }
+                        },
+                    )
+                }
                 SliderRow(
                     title = "English speed",
                     value = settings.englishSpeed,
@@ -309,13 +352,23 @@ fun SettingsScreen(
                     steps = 11,
                     valueText = String.format(Locale.US, "%.1f×", settings.englishSpeed),
                 ) { value -> onUpdate { it.copy(englishSpeed = value) } }
-                SliderRow(
-                    title = "Japanese speed",
-                    value = settings.japaneseSpeed,
-                    range = 0.6f..1.8f,
-                    steps = 11,
-                    valueText = String.format(Locale.US, "%.1f×", settings.japaneseSpeed),
-                ) { value -> onUpdate { it.copy(japaneseSpeed = value) } }
+                if (isAussie) {
+                    SliderRow(
+                        title = "Aussie speed",
+                        value = settings.aussieSpeed,
+                        range = 0.6f..1.8f,
+                        steps = 11,
+                        valueText = String.format(Locale.US, "%.1f×", settings.aussieSpeed),
+                    ) { value -> onUpdate { it.copy(aussieSpeed = value) } }
+                } else {
+                    SliderRow(
+                        title = "Japanese speed",
+                        value = settings.japaneseSpeed,
+                        range = 0.6f..1.8f,
+                        steps = 11,
+                        valueText = String.format(Locale.US, "%.1f×", settings.japaneseSpeed),
+                    ) { value -> onUpdate { it.copy(japaneseSpeed = value) } }
+                }
                 SliderRow(
                     title = "Playback volume",
                     value = settings.playbackVolume,
@@ -374,7 +427,7 @@ fun SettingsScreen(
                 ) { checked -> onUpdate { it.copy(keepScreenAwake = checked) } }
 
                 SwitchRow(
-                    title = "Swap English / Japanese positions",
+                    title = "Swap English / companion positions",
                     description = "Swap which half is upright and which is rotated",
                     checked = settings.swapLanguages,
                 ) { checked -> onUpdate { it.copy(swapLanguages = checked) } }
@@ -479,13 +532,13 @@ fun SettingsScreen(
                         Text("Test English", fontSize = 13.sp, maxLines = 1)
                     }
                     OutlinedButton(
-                        onClick = { onTestVoice(Language.JAPANESE) },
+                        onClick = { onTestVoice(if (isAussie) Language.AUSSIE else Language.JAPANESE) },
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                     ) {
                         Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Test 日本語", fontSize = 13.sp, maxLines = 1)
+                        Text(if (isAussie) "Test Aussie" else "Test 日本語", fontSize = 13.sp, maxLines = 1)
                     }
                 }
                 if (diagnostics.voiceTestMessage != null) {

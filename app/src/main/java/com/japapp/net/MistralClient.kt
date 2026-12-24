@@ -173,7 +173,8 @@ class MistralClient(private val keyStore: ApiKeyStore) {
         manualTargetOverride: Language? = null,
     ): TranslationResult = withContext(Dispatchers.IO) {
         val key = ensureConfigured()
-        val targetLanguage = manualTargetOverride ?: sourceLanguage.other
+        val targetLanguage = manualTargetOverride
+            ?: if (sourceLanguage == Language.ENGLISH) Language.JAPANESE else Language.ENGLISH
         val model = if (settings.translationMode == TranslationMode.NATURAL) {
             MistralConfig.NATURAL_TRANSLATION_MODEL
         } else {
@@ -250,23 +251,45 @@ class MistralClient(private val keyStore: ApiKeyStore) {
         recentTurns: List<ConversationTurn>,
     ): String {
         val sb = StringBuilder()
-        sb.append("You are a live interpreter between an English speaker and a Japanese speaker in a real conversation in Japan. ")
-        sb.append("Translate the user's utterance from ${source.englishName} into ${target.englishName}. ")
-        if (target == Language.JAPANESE) {
-            if (settings.japaneseStyle == JapaneseStyle.POLITE) {
-                sb.append("Use natural, polite Japanese (です・ます / appropriate 敬語) suitable for a traveller speaking to shop staff, waiters, hotel staff or strangers. ")
-            } else {
-                sb.append("Use natural, casual, friendly spoken Japanese suitable between friends. ")
-            }
+        if (source == Language.JAPANESE || target == Language.JAPANESE) {
+            sb.append("You are a live interpreter between an English speaker and a Japanese speaker in a real conversation in Japan. ")
+        } else if (source == Language.AUSSIE || target == Language.AUSSIE) {
+            sb.append("You are a live interpreter between a plain English speaker and an Australian English speaker having a laugh down the pub. ")
         } else {
-            sb.append("Use natural, concise, conversational English suitable as a spoken reply in a shop, restaurant, hotel or station. ")
+            sb.append("You are a live interpreter between two people in a real conversation. ")
+        }
+        sb.append("Translate the user's utterance from ${source.englishName} into ${target.englishName}. ")
+        when (target) {
+            Language.JAPANESE -> {
+                if (settings.japaneseStyle == JapaneseStyle.POLITE) {
+                    sb.append("Use natural, polite Japanese (です・ます / appropriate 敬語) suitable for a traveller speaking to shop staff, waiters, hotel staff or strangers. ")
+                } else {
+                    sb.append("Use natural, casual, friendly spoken Japanese suitable between friends. ")
+                }
+            }
+            Language.AUSSIE -> {
+                sb.append("Translate into broad, casual Australian English ('Strayan') as spoken by a larrikin Aussie mate. ")
+                sb.append("Use colourful Aussie slang and off-colour language where it fits naturally — for example: G'day, mate, cunt, bloody, no worries, servo, arvo, bottle-o, chuck a U-ey, heaps good, reckon, ya legend. ")
+                sb.append("Keep the meaning accurate, but make it sound like an Aussie taking the piss. Swearing is allowed and encouraged for comedic effect, but don't randomly bolt on swears if it breaks the meaning. ")
+            }
+            Language.ENGLISH -> {
+                if (source == Language.AUSSIE) {
+                    sb.append("The speaker is using broad Australian English and slang, possibly with colourful language. Translate into clear, natural, conversational English. Keep the meaning and tone; normalise slang into plain English where needed. ")
+                } else {
+                    sb.append("Use natural, concise, conversational English suitable as a spoken reply in a shop, restaurant, hotel or station. ")
+                }
+            }
         }
         sb.append("Translate meaning and intent, not word for word. Preserve names, prices and numbers accurately. ")
         sb.append("Output ONLY the translation. Do not add quotes, romaji, notes, explanations or speaker labels.")
         if (settings.translationMode == TranslationMode.NATURAL && recentTurns.isNotEmpty()) {
             sb.append("\nRecent conversation context (oldest first):\n")
             recentTurns.takeLast(4).forEach { turn ->
-                val speakerLabel = if (turn.speaker == Language.ENGLISH) "English speaker" else "Japanese speaker"
+                val speakerLabel = when (turn.speaker) {
+                    Language.ENGLISH -> "English speaker"
+                    Language.JAPANESE -> "Japanese speaker"
+                    Language.AUSSIE -> "Aussie speaker"
+                }
                 sb.append(speakerLabel).append(": ").append(turn.original).append('\n')
             }
         }

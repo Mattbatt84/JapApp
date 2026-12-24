@@ -1,6 +1,7 @@
 package com.japapp.data
 
 import android.content.Context
+import com.japapp.model.Language
 import com.japapp.net.MistralVoices
 
 enum class TranslationMode { FAST, NATURAL }
@@ -18,6 +19,7 @@ data class AppSettings(
     val autoLanguageDetection: Boolean = true,
 
     // Translation
+    val companionLanguage: Language = Language.JAPANESE,
     val translationMode: TranslationMode = TranslationMode.FAST,
     val japaneseStyle: JapaneseStyle = JapaneseStyle.POLITE,
     val autoSpeakTranslations: Boolean = true,
@@ -27,8 +29,10 @@ data class AppSettings(
     // Audio
     val englishVoiceId: String = MistralVoices.DEFAULT_ENGLISH_VOICE_ID,
     val japaneseVoiceId: String = MistralVoices.DEFAULT_JAPANESE_VOICE_ID,
+    val aussieVoiceId: String = MistralVoices.DEFAULT_AUSSIE_VOICE_ID,
     val englishSpeed: Float = 1.0f,
     val japaneseSpeed: Float = 1.0f,
+    val aussieSpeed: Float = 1.0f,
     val playbackVolume: Float = 1.0f,
 
     // Display
@@ -39,11 +43,17 @@ data class AppSettings(
     val swapLanguages: Boolean = false,
     val showHistory: Boolean = true,
 ) {
-    fun speedFor(language: com.japapp.model.Language): Float =
-        if (language == com.japapp.model.Language.ENGLISH) englishSpeed else japaneseSpeed
+    fun speedFor(language: Language): Float = when (language) {
+        Language.ENGLISH -> englishSpeed
+        Language.JAPANESE -> japaneseSpeed
+        Language.AUSSIE -> aussieSpeed
+    }
 
-    fun voiceIdFor(language: com.japapp.model.Language): String =
-        if (language == com.japapp.model.Language.ENGLISH) englishVoiceId else japaneseVoiceId
+    fun voiceIdFor(language: Language): String = when (language) {
+        Language.ENGLISH -> englishVoiceId
+        Language.JAPANESE -> japaneseVoiceId
+        Language.AUSSIE -> aussieVoiceId
+    }
 }
 
 class SettingsRepository(context: Context) {
@@ -66,6 +76,11 @@ class SettingsRepository(context: Context) {
             echoCancellation = prefs.getBoolean(KEY_ECHO_CANCELLATION, defaults.echoCancellation),
             silenceDurationMs = prefs.getInt(KEY_SILENCE_DURATION, defaults.silenceDurationMs),
             autoLanguageDetection = prefs.getBoolean(KEY_AUTO_LANGUAGE, defaults.autoLanguageDetection),
+            companionLanguage = if (prefs.getString(KEY_COMPANION_LANGUAGE, null) == Language.AUSSIE.name) {
+                Language.AUSSIE
+            } else {
+                Language.JAPANESE
+            },
             translationMode = enumOrDefault(prefs.getString(KEY_TRANSLATION_MODE, null), defaults.translationMode),
             japaneseStyle = enumOrDefault(prefs.getString(KEY_JAPANESE_STYLE, null), defaults.japaneseStyle),
             autoSpeakTranslations = prefs.getBoolean(KEY_AUTO_SPEAK, defaults.autoSpeakTranslations),
@@ -73,8 +88,10 @@ class SettingsRepository(context: Context) {
             showTranslatedText = prefs.getBoolean(KEY_SHOW_TRANSLATED, defaults.showTranslatedText),
             englishVoiceId = prefs.getString(KEY_ENGLISH_VOICE, defaults.englishVoiceId) ?: defaults.englishVoiceId,
             japaneseVoiceId = prefs.getString(KEY_JAPANESE_VOICE, defaults.japaneseVoiceId) ?: defaults.japaneseVoiceId,
+            aussieVoiceId = prefs.getString(KEY_AUSSIE_VOICE, defaults.aussieVoiceId) ?: defaults.aussieVoiceId,
             englishSpeed = prefs.getFloat(KEY_ENGLISH_SPEED, defaults.englishSpeed),
             japaneseSpeed = prefs.getFloat(KEY_JAPANESE_SPEED, defaults.japaneseSpeed),
+            aussieSpeed = prefs.getFloat(KEY_AUSSIE_SPEED, defaults.aussieSpeed),
             playbackVolume = prefs.getFloat(KEY_VOLUME, defaults.playbackVolume),
             textScale = prefs.getFloat(KEY_TEXT_SCALE, defaults.textScale),
             themeMode = enumOrDefault(prefs.getString(KEY_THEME_MODE, null), defaults.themeMode),
@@ -92,6 +109,7 @@ class SettingsRepository(context: Context) {
             .putBoolean(KEY_ECHO_CANCELLATION, settings.echoCancellation)
             .putInt(KEY_SILENCE_DURATION, settings.silenceDurationMs)
             .putBoolean(KEY_AUTO_LANGUAGE, settings.autoLanguageDetection)
+            .putString(KEY_COMPANION_LANGUAGE, settings.companionLanguage.name)
             .putString(KEY_TRANSLATION_MODE, settings.translationMode.name)
             .putString(KEY_JAPANESE_STYLE, settings.japaneseStyle.name)
             .putBoolean(KEY_AUTO_SPEAK, settings.autoSpeakTranslations)
@@ -99,8 +117,10 @@ class SettingsRepository(context: Context) {
             .putBoolean(KEY_SHOW_TRANSLATED, settings.showTranslatedText)
             .putString(KEY_ENGLISH_VOICE, settings.englishVoiceId)
             .putString(KEY_JAPANESE_VOICE, settings.japaneseVoiceId)
+            .putString(KEY_AUSSIE_VOICE, settings.aussieVoiceId)
             .putFloat(KEY_ENGLISH_SPEED, settings.englishSpeed)
             .putFloat(KEY_JAPANESE_SPEED, settings.japaneseSpeed)
+            .putFloat(KEY_AUSSIE_SPEED, settings.aussieSpeed)
             .putFloat(KEY_VOLUME, settings.playbackVolume)
             .putFloat(KEY_TEXT_SCALE, settings.textScale)
             .putString(KEY_THEME_MODE, settings.themeMode.name)
@@ -123,6 +143,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_ECHO_CANCELLATION = "echo_cancellation"
         private const val KEY_SILENCE_DURATION = "silence_duration_ms"
         private const val KEY_AUTO_LANGUAGE = "auto_language_detection"
+        private const val KEY_COMPANION_LANGUAGE = "companion_language"
         private const val KEY_TRANSLATION_MODE = "translation_mode"
         private const val KEY_JAPANESE_STYLE = "japanese_style"
         private const val KEY_AUTO_SPEAK = "auto_speak"
@@ -130,8 +151,10 @@ class SettingsRepository(context: Context) {
         private const val KEY_SHOW_TRANSLATED = "show_translated"
         private const val KEY_ENGLISH_VOICE = "english_voice"
         private const val KEY_JAPANESE_VOICE = "japanese_voice"
+        private const val KEY_AUSSIE_VOICE = "aussie_voice"
         private const val KEY_ENGLISH_SPEED = "english_speed"
         private const val KEY_JAPANESE_SPEED = "japanese_speed"
+        private const val KEY_AUSSIE_SPEED = "aussie_speed"
         private const val KEY_VOLUME = "playback_volume"
         private const val KEY_TEXT_SCALE = "text_scale"
         private const val KEY_THEME_MODE = "theme_mode"

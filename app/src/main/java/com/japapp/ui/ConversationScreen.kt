@@ -108,8 +108,9 @@ fun ConversationScreen(
     val statusBarInset = with(density) { WindowInsets.statusBars.getBottom(this).toDp() }
     val navBarInset = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
 
-    val topLanguage = if (settings.swapLanguages) Language.ENGLISH else Language.JAPANESE
-    val bottomLanguage = topLanguage.other
+    val companion = settings.companionLanguage
+    val topLanguage = if (settings.swapLanguages) Language.ENGLISH else companion
+    val bottomLanguage = if (settings.swapLanguages) companion else Language.ENGLISH
     val topPalette = halfPalette(topLanguage, settings.themeMode)
     val bottomPalette = halfPalette(bottomLanguage, settings.themeMode)
 
@@ -246,7 +247,7 @@ private fun HalfPane(
     val baseTextSize = if (language == Language.JAPANESE) 26f else 24f
     val textSize = (baseTextSize * settings.textScale).coerceIn(16f, 46f)
     val lineHeight = textSize * 1.36f
-    val nativeName = if (language == Language.JAPANESE) "日本語" else "English"
+    val nativeName = language.nativeName
 
     Box(
         modifier = modifier
@@ -263,9 +264,10 @@ private fun HalfPane(
             val isArmed = state.armedSpeaker == language
             val isListeningNow = status == ConversationStatus.LISTENING
             val bubbleActive = isArmed || isListeningNow
-            val bubbleLabel = when {
-                bubbleActive -> if (language == Language.JAPANESE) "聞き取り中…" else "Listening..."
-                else -> if (language == Language.JAPANESE) "タップして話す" else "Tap to speak"
+            val bubbleLabel = when (language) {
+                Language.JAPANESE -> if (bubbleActive) "聞き取り中…" else "タップして話す"
+                Language.AUSSIE -> if (bubbleActive) "Listenin', mate…" else "Tap to yarn"
+                Language.ENGLISH -> if (bubbleActive) "Listening..." else "Tap to speak"
             }
             Row(
                 modifier = Modifier
@@ -303,10 +305,10 @@ private fun HalfPane(
                         )
                         .clickable(role = Role.Button) { onTapToSpeak(language) }
                         .semantics {
-                            contentDescription = if (language == Language.JAPANESE) {
-                                "日本語で話す"
-                            } else {
-                                "Speak English"
+                            contentDescription = when (language) {
+                                Language.JAPANESE -> "日本語で話す"
+                                Language.AUSSIE -> "Speak Aussie"
+                                Language.ENGLISH -> "Speak English"
                             }
                         }
                         .padding(horizontal = 12.dp),
@@ -599,7 +601,11 @@ private fun CenterControls(
             onClick = onToggleSwap,
         )
         if (!settings.autoLanguageDetection) {
-            val label = if (state.manualInputLanguage == Language.ENGLISH) "EN" else "日"
+            val label = when (state.manualInputLanguage) {
+                Language.ENGLISH -> "EN"
+                Language.JAPANESE -> "日"
+                Language.AUSSIE -> "AU"
+            }
             Box(
                 modifier = Modifier
                     .size(40.dp)
@@ -855,14 +861,14 @@ private fun HistoryItem(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = if (turn.speaker == Language.JAPANESE) "日本語" else "English",
+                    text = turn.speaker.nativeName,
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = "→ ${if (turn.targetLanguage == Language.JAPANESE) "日本語" else "English"}",
+                    text = "→ ${turn.targetLanguage.nativeName}",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp,
                 )
