@@ -106,6 +106,23 @@ fun UkFlag(modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun NetherlandsFlag(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val corner = CornerRadius(h * 0.16f, h * 0.16f)
+        val clip = Path().apply {
+            addRoundRect(RoundRect(0f, 0f, w, h, corner))
+        }
+        clipPath(clip) {
+            drawRect(Color(0xFFAE1C28), topLeft = Offset.Zero, size = Size(w, h / 3f))
+            drawRect(Color.White, topLeft = Offset(0f, h / 3f), size = Size(w, h / 3f))
+            drawRect(Color(0xFF21468B), topLeft = Offset(0f, h * 2f / 3f), size = Size(w, h / 3f))
+        }
+    }
+}
+
+@Composable
 fun AustralianFlag(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val w = size.width
@@ -146,6 +163,7 @@ fun LanguageFlag(language: Language, modifier: Modifier = Modifier) {
     when (language) {
         Language.JAPANESE -> JapanFlag(modifier)
         Language.AUSSIE -> AustralianFlag(modifier)
+        Language.DUTCH -> NetherlandsFlag(modifier)
         Language.ENGLISH -> UkFlag(modifier)
     }
 }

@@ -6,13 +6,18 @@ enum class Language(
     val nativeName: String,
 ) {
     ENGLISH("en", "English", "English"),
+    DUTCH("nl", "Dutch", "Nederlands"),
     JAPANESE("ja", "Japanese", "日本語"),
     AUSSIE("en", "Australian", "Aussie");
 }
 
-/** Translation direction for the English <-> companion-language conversation pair. */
-fun translationTarget(source: Language, companion: Language): Language {
-    return if (source == Language.ENGLISH) companion else Language.ENGLISH
+/** Translation direction for the selected primary <-> companion conversation pair. */
+fun translationTarget(source: Language, primary: Language, companion: Language): Language {
+    return when (source) {
+        primary -> companion
+        companion -> primary
+        else -> if (primary == Language.ENGLISH) companion else primary
+    }
 }
 
 enum class ConversationStatus {
@@ -25,45 +30,48 @@ enum class ConversationStatus {
     RECONNECTING,
 }
 
-fun ConversationStatus.label(language: Language): String {
-    val english = language == Language.ENGLISH
-    val aussie = language == Language.AUSSIE
-    return when (this) {
-        ConversationStatus.READY -> when {
-            english -> "Speak naturally"
-            aussie -> "G'day — have a yarn"
-            else -> "自然に話してください"
-        }
-        ConversationStatus.LISTENING -> when {
-            english -> "Listening..."
-            aussie -> "Listenin' up, mate…"
-            else -> "聞き取り中…"
-        }
-        ConversationStatus.PROCESSING -> when {
-            english -> "Thinking..."
-            aussie -> "Havin' a squiz…"
-            else -> "処理中…"
-        }
-        ConversationStatus.TRANSLATING -> when {
-            english -> "Translating..."
-            aussie -> "Chuckin' it through the translator…"
-            else -> "翻訳中…"
-        }
-        ConversationStatus.PLAYING -> when {
-            english -> "Speaking..."
-            aussie -> "Givin' it a yarn…"
-            else -> "音声再生中…"
-        }
-        ConversationStatus.PAUSED -> when {
-            english -> "Paused"
-            aussie -> "Paused, ya legend"
-            else -> "一時停止中"
-        }
-        ConversationStatus.RECONNECTING -> when {
-            english -> "Reconnecting..."
-            aussie -> "Reckon we lost the net — hang on…"
-            else -> "再接続中…"
-        }
+fun ConversationStatus.label(language: Language): String = when (this) {
+    ConversationStatus.READY -> when (language) {
+        Language.ENGLISH -> "Speak naturally"
+        Language.DUTCH -> "Spreek gewoon"
+        Language.JAPANESE -> "自然に話してください"
+        Language.AUSSIE -> "G'day — have a yarn"
+    }
+    ConversationStatus.LISTENING -> when (language) {
+        Language.ENGLISH -> "Listening..."
+        Language.DUTCH -> "Luisteren…"
+        Language.JAPANESE -> "聞き取り中…"
+        Language.AUSSIE -> "Listenin' up, mate…"
+    }
+    ConversationStatus.PROCESSING -> when (language) {
+        Language.ENGLISH -> "Thinking..."
+        Language.DUTCH -> "Denken…"
+        Language.JAPANESE -> "処理中…"
+        Language.AUSSIE -> "Havin' a squiz…"
+    }
+    ConversationStatus.TRANSLATING -> when (language) {
+        Language.ENGLISH -> "Translating..."
+        Language.DUTCH -> "Vertalen…"
+        Language.JAPANESE -> "翻訳中…"
+        Language.AUSSIE -> "Chuckin' it through the translator…"
+    }
+    ConversationStatus.PLAYING -> when (language) {
+        Language.ENGLISH -> "Speaking..."
+        Language.DUTCH -> "Spreken…"
+        Language.JAPANESE -> "音声再生中…"
+        Language.AUSSIE -> "Givin' it a yarn…"
+    }
+    ConversationStatus.PAUSED -> when (language) {
+        Language.ENGLISH -> "Paused"
+        Language.DUTCH -> "Gepauzeerd"
+        Language.JAPANESE -> "一時停止中"
+        Language.AUSSIE -> "Paused, ya legend"
+    }
+    ConversationStatus.RECONNECTING -> when (language) {
+        Language.ENGLISH -> "Reconnecting..."
+        Language.DUTCH -> "Opnieuw verbinden…"
+        Language.JAPANESE -> "再接続中…"
+        Language.AUSSIE -> "Reckon we lost the net — hang on…"
     }
 }
 
@@ -99,15 +107,16 @@ data class ConversationUiState(
     val errorMessage: String? = null,
     val sessionStartMs: Long = 0L,
     val manualInputLanguage: Language = Language.ENGLISH,
+    val primaryLanguage: Language = Language.ENGLISH,
+    val companionLanguage: Language = Language.JAPANESE,
     val armedSpeaker: Language? = null,
     val conversationCostUsd: Double = 0.0,
     val historyVisible: Boolean = false,
 ) {
+    // statusEnglish / interimEnglish are the primary side (English or Dutch);
+    // statusJapanese / interimJapanese are the companion side (Japanese or Aussie).
     fun statusFor(language: Language): ConversationStatus {
-        return when (language) {
-            Language.ENGLISH -> statusEnglish
-            Language.JAPANESE, Language.AUSSIE -> statusJapanese
-        }
+        return if (language == primaryLanguage) statusEnglish else statusJapanese
     }
 }
 

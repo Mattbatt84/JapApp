@@ -2,9 +2,9 @@
 
 **One phone, two languages, zero awkward pointing at menus.**
 
-**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v1.4, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
+**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v1.5, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
 
-JapApp turns an Android phone into a two-way English ↔ 日本語 interpreter you can drop on a table or bar between two people — or flip it to **Aussie mode** for broad, colourful Australian English and a laugh. One half of the screen faces each person — the top half is flipped upside down so whoever is sitting across from you can read their side right-way-up. Talk normally. JapApp works out who is speaking, turns it into text, translates it, and says it back out loud in the other language, automatically.
+JapApp turns an Android phone into a two-way interpreter you can drop on a table or bar between two people: **English or Nederlands ↔ 日本語** (plus **Aussie mode** for broad, colourful Australian English and a laugh). One half of the screen faces each person — the top half is flipped upside down so whoever is sitting across from you can read their side right-way-up. Talk normally. JapApp works out who is speaking, turns it into text, translates it, and says it back out loud in the other language, automatically.
 
 No button mashing between sentences. No typing. Just talk.
 
@@ -28,6 +28,16 @@ No button mashing between sentences. No typing. Just talk.
 - **Tap to speak bubbles** sit in each half — tap yours to say "this one's mine" and lock the next sentence to your language. Handy in a noisy bar, or when auto-detection guesses wrong.
 - The translation stays on screen so both people can check it, replay it, and keep the conversation moving.
 
+## Nederlands ↔ 日本語 (Dutch, direct)
+
+For Dutch friends in the group, swap the upright side from **English** to **Nederlands** using the second selector on the home screen. Pick **日本語** on the rotated side and you've got a direct **Nederlands ↔ 日本語** interpreter — no English stopover in the middle:
+
+- Dutch goes in: “Waar is het toilet?” → direct Japanese out: “トイレはどこですか？” — displayed on the top half and spoken in the Japanese voice.
+- Japanese goes in → direct Dutch out on the bottom half, spoken in a Dutch voice (Willem, Lotte or Wouter Flemish, or the phone's own `nl-NL` voice).
+- The Dutch half gets its own flag, orange/brown colours, Dutch statuses (“Spreek gewoon”, “Luisteren…”, “Denken…”, “Vertalen…”, “Spreken…”, “Gepauzeerd”) and a “Tik om te praten” tap bubble.
+- Translation is a single direct Mistral request between Dutch and Japanese; there's no English bridge. Fast/Natural modes, Japanese polite/casual style, and the cost meter all work the same.
+- The home screen has two little selectors: **English / Nederlands** for the upright side, and **日本語 / Aussie** for the rotated side. Any combination works (English ↔ 日本語, Nederlands ↔ 日本語, English ↔ Aussie, Nederlands ↔ Aussie).
+
 ## Aussie mode (the joke one)
 
 On the home screen there's a selector: **日本語** or **Aussie**. Flick it to Aussie and the whole app changes gear:
@@ -42,8 +52,8 @@ Aussie and plain English use the same speech recogniser, so auto-detection can't
 ## Everything inside
 
 - **Two-language conversation screen** — split 50/50, top half rotated for the person opposite, big readable text, speaker flags, clear status messages for listening, thinking, translating, speaking, paused and reconnecting.
-- **Japanese and Aussie modes** — switchable on the home screen; each mode has its own scenery, flag, colours, statuses, tap bubble, translation style and voice.
-- **Automatic language detection** — English and Japanese are picked up on the fly. Tap-to-speak bubbles force a language whenever you want to be sure.
+- **Selectable languages on both sides** — English or Nederlands on the upright half, 日本語 or Aussie on the rotated half. Each language has its own flag, colours, statuses, tap bubble, translation style and voice; Nederlands ↔ 日本語 is translated directly.
+- **Automatic language detection** — English, Nederlands and Japanese are picked up on the fly (the selected pair is shortlisted for recognition). Tap-to-speak bubbles force a language whenever you want to be sure, including the Aussie side when both halves use English.
 - **Live transcription** — words appear while you speak using Mistral's realtime speech recognition, with a file-based fallback if the live stream drops.
 - **Natural translation** — choose **Fast** for quick replies or **Natural** for a bit more context, and pick polite or casual Japanese to suit who you're talking to.
 - **Real voice playback** — translated phrases are spoken automatically with a choice of English and Japanese voices, adjustable speed and volume. If Mistral speech is unavailable, the phone's built-in voice takes over.
@@ -110,6 +120,10 @@ Under the hood that means: a continuous microphone with echo/noise handling, a v
 - A **Mistral API key** (from the Mistral console).
 - An internet connection for conversations.
 
+**Pick your languages**
+
+On the home screen choose the upright side (**English** or **Nederlands**) and the rotated side (**日本語** or **Aussie**). Both choices are remembered.
+
 **Add your key**
 
 Open JapApp → **Settings** → **Mistral API key** → **Add / scan key**. Type or paste the key, or tap **Scan key** to photograph it. Check the wrapped key and character count, tap **Verify & save**, and you're in. You can also just tap **Start Conversation** — if no key is saved yet, JapApp asks for one first. If you'd rather not install anything from here, ignore the build steps below and just grab **[JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)**.
@@ -125,13 +139,14 @@ For the signed, minified release build, use `.\gradlew.bat :app:assembleRelease`
 
 ## Handy things to know
 
-- **Switch mode on the home screen** — 日本語 for the Japanese interpreter, Aussie for the outback graphics and colourful Australian English. The choice is saved.
+- **Switch languages on the home screen** — English or Nederlands on the upright side, 日本語 or Aussie on the rotated side. The choices are saved.
 - **Tap the bubble on either half** when auto-detection misses, or to jump in while the other person's translation is still playing. It stops the playback and listens for that language for up to nine seconds.
-- **Pause / End lives in the small centre pill** between the two halves, alongside history, swap, and (when auto-detect is off) a manual EN/日 toggle.
+- **Pause / End lives in the small centre pill** between the two halves, alongside history, swap, and (when auto-detect is off) a manual EN/NL/日/AU toggle for the selected pair.
 - **The History button** shows the whole conversation with replay and copy buttons, plus the cost of this conversation and today's total.
 - **Settings → Tests** lets you check the microphone and both voices before you're relying on it in public.
 - **Past conversations aren't stored.** Close the conversation and the history is gone; only your settings, daily cost totals, and encrypted key stay on the phone.
 - **Aussie mode is for laughs and marketing.** The translator is deliberately loose, slang-heavy and sweary. In Aussie mode, plain speech defaults to English → Aussie; tap the Aussie side to go the other way. Japanese mode behaves exactly as before.
+- **Dutch voices** — Nederlands uses Mistral's Dutch preset voices (Willem, Lotte, Wouter) by default. If you switch to Device voice, the phone may need its Dutch (`nl-NL`) text-to-speech voice data installed/downloaded by Android; Mistral voices don't need anything extra. Live Dutch speech recognition/translation was added in v1.5 and is verified on the home screen, but a full Dutch ↔ 日本語 spoken conversation still needs a real-world test.
 
 ## Limits and housekeeping
 

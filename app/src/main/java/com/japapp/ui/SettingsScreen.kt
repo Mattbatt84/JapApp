@@ -90,8 +90,10 @@ fun SettingsScreen(
     onRefreshConnection: () -> Unit,
 ) {
     var showRemoveKeyConfirm by remember { mutableStateOf(false) }
+    val primary = settings.primaryLanguage
     val companion = settings.companionLanguage
     val isAussie = companion == Language.AUSSIE
+    val isDutch = primary == Language.DUTCH
     val background = MaterialTheme.colorScheme.background
     LazyColumn(
         modifier = Modifier
@@ -192,11 +194,23 @@ fun SettingsScreen(
         item {
             SettingsCard(
                 title = "Languages",
-                subtitle = "Second half of the conversation; also switchable on the home screen",
+                subtitle = "Choose who is on each side; switch English for Nederlands to get Dutch ↔ 日本語 directly",
             ) {
                 SegmentedRow(
-                    title = "Companion language",
-                    description = "English stays on the other half. Aussie is a playful slang/stralian mode for a laugh.",
+                    title = "Plain side",
+                    description = "The upright half. English or Nederlands (Dutch).",
+                    options = listOf(
+                        "English" to (primary == Language.ENGLISH),
+                        "Nederlands" to (primary == Language.DUTCH),
+                    ),
+                ) { index ->
+                    onUpdate {
+                        it.copy(primaryLanguage = if (index == 0) Language.ENGLISH else Language.DUTCH)
+                    }
+                }
+                SegmentedRow(
+                    title = "Rotated side",
+                    description = "The half facing the other person: Japanese, or the Aussie joke mode.",
                     options = listOf(
                         "日本語" to (companion == Language.JAPANESE),
                         "Aussie" to (companion == Language.AUSSIE),
@@ -255,7 +269,7 @@ fun SettingsScreen(
         item {
             SettingsCard(
                 title = "Translation",
-                subtitle = "Mistral language models for English ↔ ${companion.nativeName}",
+                subtitle = "Mistral language models for ${primary.nativeName} ↔ ${companion.nativeName} (direct translation, no English pivot)",
             ) {
                 SegmentedRow(
                     title = "Translation mode",
@@ -319,11 +333,15 @@ fun SettingsScreen(
                 subtitle = "Mistral Voxtral TTS voices with device TTS fallback",
             ) {
                 DropdownRow(
-                    title = "English voice",
-                    description = "Voice used for spoken English",
-                    selectedLabel = MistralVoices.labelFor(settings.englishVoiceId, Language.ENGLISH),
-                    options = MistralVoices.englishVoices.map { voice ->
-                        voice.label to { onUpdate { it.copy(englishVoiceId = voice.id) } }
+                    title = if (isDutch) "Nederlands voice" else "English voice",
+                    description = if (isDutch) "Voice used for spoken Dutch" else "Voice used for spoken English",
+                    selectedLabel = MistralVoices.labelFor(settings.voiceIdFor(primary), primary),
+                    options = MistralVoices.optionsFor(primary).map { voice ->
+                        voice.label to {
+                            onUpdate {
+                                if (isDutch) it.copy(dutchVoiceId = voice.id) else it.copy(englishVoiceId = voice.id)
+                            }
+                        }
                     },
                 )
                 if (isAussie) {
@@ -346,12 +364,16 @@ fun SettingsScreen(
                     )
                 }
                 SliderRow(
-                    title = "English speed",
-                    value = settings.englishSpeed,
+                    title = if (isDutch) "Nederlands speed" else "English speed",
+                    value = settings.speedFor(primary),
                     range = 0.6f..1.8f,
                     steps = 11,
-                    valueText = String.format(Locale.US, "%.1f×", settings.englishSpeed),
-                ) { value -> onUpdate { it.copy(englishSpeed = value) } }
+                    valueText = String.format(Locale.US, "%.1f×", settings.speedFor(primary)),
+                ) { value ->
+                    onUpdate {
+                        if (isDutch) it.copy(dutchSpeed = value) else it.copy(englishSpeed = value)
+                    }
+                }
                 if (isAussie) {
                     SliderRow(
                         title = "Aussie speed",
@@ -427,7 +449,7 @@ fun SettingsScreen(
                 ) { checked -> onUpdate { it.copy(keepScreenAwake = checked) } }
 
                 SwitchRow(
-                    title = "Swap English / companion positions",
+                    title = "Swap screen sides",
                     description = "Swap which half is upright and which is rotated",
                     checked = settings.swapLanguages,
                 ) { checked -> onUpdate { it.copy(swapLanguages = checked) } }
@@ -523,13 +545,13 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     OutlinedButton(
-                        onClick = { onTestVoice(Language.ENGLISH) },
+                        onClick = { onTestVoice(primary) },
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                     ) {
                         Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Test English", fontSize = 13.sp, maxLines = 1)
+                        Text(if (isDutch) "Test Nederlands" else "Test English", fontSize = 13.sp, maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = { onTestVoice(if (isAussie) Language.AUSSIE else Language.JAPANESE) },

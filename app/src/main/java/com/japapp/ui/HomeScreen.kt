@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
@@ -53,9 +55,11 @@ import com.japapp.net.CostEstimator
 @Composable
 fun HomeScreen(
     connection: ConnectionUiState,
+    primaryLanguage: Language,
     companionLanguage: Language,
     todayCostUsd: Double,
     lastConversationCostUsd: Double,
+    onSelectPrimary: (Language) -> Unit,
     onSelectCompanion: (Language) -> Unit,
     onStartConversation: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -77,19 +81,18 @@ fun HomeScreen(
                 .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .padding(top = 4.dp),
+                contentAlignment = Alignment.CenterEnd,
             ) {
-                Spacer(Modifier.weight(1f))
                 Box(
                     modifier = Modifier
-                        .size(42.dp)
+                        .size(44.dp)
                         .clip(CircleShape)
-                        .background(Color(0x2BFFFFFF))
-                        .border(1.dp, Color(0x3DFFFFFF), CircleShape)
+                        .background(Color(0xE6122138))
+                        .border(1.dp, Color(0x55FFFFFF), CircleShape)
                         .clickable(role = Role.Button, onClick = onOpenSettings),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -97,94 +100,137 @@ fun HomeScreen(
                         imageVector = Icons.Default.Settings,
                         contentDescription = "Settings",
                         tint = Color.White,
-                        modifier = Modifier.size(21.dp),
+                        modifier = Modifier.size(22.dp),
                     )
                 }
             }
 
-            Spacer(Modifier.weight(0.28f))
-
-            Text(
-                text = "JapApp",
-                color = Color.White,
-                fontSize = 56.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 0.5.sp,
-            )
-            Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                LanguageFlag(Language.ENGLISH, Modifier.width(28.dp).height(19.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("English", color = Color(0xFFDCE9FF), fontSize = 19.sp, fontWeight = FontWeight.Medium)
-                Spacer(Modifier.width(10.dp))
-                Text("↔", color = Color(0xFF9EC5FF), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.width(10.dp))
-                LanguageFlag(companionLanguage, Modifier.width(28.dp).height(19.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = companionLanguage.nativeName,
-                    color = if (isAussie) Color(0xFFFFE08A) else Color(0xFFE7DBFF),
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = if (isAussie) "G'day — live English ↔ Aussie interpreter" else "Live English · 日本語 interpreter",
-                color = Color.White.copy(alpha = 0.62f),
-                fontSize = 13.sp,
-                letterSpacing = 0.4.sp,
-            )
-            Spacer(Modifier.height(14.dp))
-            Row(
+            Column(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(Color(0x66000000))
-                    .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(50))
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
             ) {
-                CompanionOption(
-                    language = Language.JAPANESE,
-                    selected = !isAussie,
-                    onClick = { onSelectCompanion(Language.JAPANESE) },
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "JapApp",
+                    color = Color.White,
+                    fontSize = 52.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.5.sp,
                 )
-                CompanionOption(
-                    language = Language.AUSSIE,
-                    selected = isAussie,
-                    onClick = { onSelectCompanion(Language.AUSSIE) },
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LanguageFlag(primaryLanguage, Modifier.width(28.dp).height(19.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = primaryLanguage.nativeName,
+                        color = if (primaryLanguage == Language.DUTCH) Color(0xFFFFD9B3) else Color(0xFFDCE9FF),
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text("↔", color = Color(0xFF9EC5FF), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(10.dp))
+                    LanguageFlag(companionLanguage, Modifier.width(28.dp).height(19.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = companionLanguage.nativeName,
+                        color = if (isAussie) Color(0xFFFFE08A) else Color(0xFFE7DBFF),
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = if (isAussie) {
+                        "G'day — live ${primaryLanguage.nativeName} ↔ Aussie interpreter"
+                    } else {
+                        "Live ${primaryLanguage.nativeName} ↔ ${companionLanguage.nativeName} interpreter"
+                    },
+                    color = Color.White.copy(alpha = 0.62f),
+                    fontSize = 13.sp,
+                    letterSpacing = 0.4.sp,
                 )
+                Spacer(Modifier.height(10.dp))
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(Color(0x66000000))
+                            .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(50))
+                            .padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CompanionOption(
+                            language = Language.ENGLISH,
+                            selected = primaryLanguage == Language.ENGLISH,
+                            onClick = { onSelectPrimary(Language.ENGLISH) },
+                        )
+                        CompanionOption(
+                            language = Language.DUTCH,
+                            selected = primaryLanguage == Language.DUTCH,
+                            onClick = { onSelectPrimary(Language.DUTCH) },
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(Color(0x66000000))
+                            .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(50))
+                            .padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CompanionOption(
+                            language = Language.JAPANESE,
+                            selected = !isAussie,
+                            onClick = { onSelectCompanion(Language.JAPANESE) },
+                        )
+                        CompanionOption(
+                            language = Language.AUSSIE,
+                            selected = isAussie,
+                            onClick = { onSelectCompanion(Language.AUSSIE) },
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(10.dp))
+                StartMicButton(onClick = onStartConversation)
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = "Start Conversation",
+                    color = Color.White,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.3.sp,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = if (isAussie) {
+                        "Tap once and have a yarn — G'day or ${primaryLanguage.nativeName} works"
+                    } else {
+                        "Tap once and speak naturally — either language works"
+                    },
+                    color = Color.White.copy(alpha = 0.7f),
+                    fontSize = 12.5.sp,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(8.dp))
             }
-
-            Spacer(Modifier.weight(0.26f))
-
-            StartMicButton(onClick = onStartConversation)
-
-            Spacer(Modifier.height(18.dp))
-            Text(
-                text = "Start Conversation",
-                color = Color.White,
-                fontSize = 21.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.3.sp,
-            )
-            Spacer(Modifier.height(5.dp))
-            Text(
-                text = if (isAussie) "Tap once and have a yarn — G'day or plain English works" else "Tap once and speak naturally — either language works",
-                color = Color.White.copy(alpha = 0.7f),
-                fontSize = 12.5.sp,
-                textAlign = TextAlign.Center,
-            )
-
-            Spacer(Modifier.weight(1f))
 
             ConnectionPill(
                 connection = connection,
                 onClick = onRefreshConnection,
                 modifier = Modifier.fillMaxWidth(0.94f),
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -200,7 +246,7 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f),
                 )
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -219,7 +265,7 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f),
                 )
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(10.dp))
         }
     }
 }
@@ -236,13 +282,13 @@ private fun CompanionOption(
             .clip(shape)
             .background(if (selected) Color.White.copy(alpha = 0.93f) else Color.Transparent)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LanguageFlag(language, Modifier.width(24.dp).height(16.dp))
         Spacer(Modifier.width(7.dp))
         Text(
-            text = if (language == Language.AUSSIE) "Aussie" else "日本語",
+            text = language.nativeName,
             color = if (selected) Color(0xFF0B1B33) else Color.White.copy(alpha = 0.88f),
             fontSize = 14.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
@@ -291,11 +337,11 @@ private fun StartMicButton(onClick: () -> Unit) {
         label = "pulse",
     )
     Box(
-        modifier = Modifier.size(168.dp),
+        modifier = Modifier.size(154.dp),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            val inner = size.minDimension * 0.39f
+            val inner = size.minDimension * 0.38f
             val outer = size.minDimension / 2f
             drawCircle(
                 color = Color(0x38FFFFFF).copy(alpha = (1f - pulse) * 0.35f),
@@ -313,7 +359,7 @@ private fun StartMicButton(onClick: () -> Unit) {
         }
         Box(
             modifier = Modifier
-                .size(128.dp)
+                .size(118.dp)
                 .clip(CircleShape)
                 .background(
                     Brush.linearGradient(
@@ -328,7 +374,7 @@ private fun StartMicButton(onClick: () -> Unit) {
                 imageVector = Icons.Default.Mic,
                 contentDescription = null,
                 tint = Color(0xFF0B1B33),
-                modifier = Modifier.size(56.dp),
+                modifier = Modifier.size(50.dp),
             )
         }
     }

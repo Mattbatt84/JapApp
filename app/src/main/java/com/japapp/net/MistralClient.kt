@@ -251,12 +251,17 @@ class MistralClient(private val keyStore: ApiKeyStore) {
         recentTurns: List<ConversationTurn>,
     ): String {
         val sb = StringBuilder()
-        if (source == Language.JAPANESE || target == Language.JAPANESE) {
-            sb.append("You are a live interpreter between an English speaker and a Japanese speaker in a real conversation in Japan. ")
-        } else if (source == Language.AUSSIE || target == Language.AUSSIE) {
-            sb.append("You are a live interpreter between a plain English speaker and an Australian English speaker having a laugh down the pub. ")
-        } else {
-            sb.append("You are a live interpreter between two people in a real conversation. ")
+        val pair = setOf(source, target)
+        when {
+            pair == setOf(Language.ENGLISH, Language.JAPANESE) ->
+                sb.append("You are a live interpreter between an English speaker and a Japanese speaker in a real conversation in Japan. ")
+            pair == setOf(Language.DUTCH, Language.JAPANESE) ->
+                sb.append("You are a live interpreter between a Dutch speaker and a Japanese speaker in a real conversation in Japan. ")
+            pair.contains(Language.AUSSIE) -> {
+                val other = if (source == Language.AUSSIE) target else source
+                sb.append("You are a live interpreter between a ${other.englishName} speaker and an Australian English speaker having a laugh down the pub. ")
+            }
+            else -> sb.append("You are a live interpreter between a ${source.englishName} speaker and a ${target.englishName} speaker in a real conversation. ")
         }
         sb.append("Translate the user's utterance from ${source.englishName} into ${target.englishName}. ")
         when (target) {
@@ -266,6 +271,10 @@ class MistralClient(private val keyStore: ApiKeyStore) {
                 } else {
                     sb.append("Use natural, casual, friendly spoken Japanese suitable between friends. ")
                 }
+            }
+            Language.DUTCH -> {
+                sb.append("Use natural, idiomatic, conversational Dutch (Nederlands) as a native speaker would say it in everyday conversation. ")
+                sb.append("Keep it friendly, clear and direct; do not fall back to English words unless they are commonly used in Dutch. ")
             }
             Language.AUSSIE -> {
                 sb.append("Translate into broad, casual Australian English ('Strayan') as spoken by a larrikin Aussie mate. ")
@@ -287,6 +296,7 @@ class MistralClient(private val keyStore: ApiKeyStore) {
             recentTurns.takeLast(4).forEach { turn ->
                 val speakerLabel = when (turn.speaker) {
                     Language.ENGLISH -> "English speaker"
+                    Language.DUTCH -> "Dutch speaker"
                     Language.JAPANESE -> "Japanese speaker"
                     Language.AUSSIE -> "Aussie speaker"
                 }

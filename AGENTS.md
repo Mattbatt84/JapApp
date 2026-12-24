@@ -11,10 +11,10 @@ Project-specific rules; global rules in `~/.config/kilo/AGENTS.md` still apply. 
 - Build signed release: `.\gradlew.bat :app:assembleRelease` (minified + resource-shrunk; release settings in `app/build.gradle.kts`)
 - Unit tests: `.\gradlew.bat testDebugUnitTest` (expect 19 tests: `LanguageDetectorTest`, `PcmUtilsTest`, `CostEstimatorTest`, `ApiKeyParserTest`)
 - Debug APK: `app/build/outputs/apk/debug/app-debug.apk` (~62 MB)
-- Release APK: `app/build/outputs/apk/release/app-release.apk` and root `JapApp.apk` (v1.4, ~22.3 MB / 23,385,309 bytes; larger than the pre-OCR ~2.3 MB due to bundled ML Kit ARM-only native libs; `ndk` abiFilters `arm64-v8a`, `armeabi-v7a`)
+- Release APK: `app/build/outputs/apk/release/app-release.apk` and root `JapApp.apk` (v1.5, ~22.3 MB / ~23.4 MB; larger than the pre-OCR ~2.3 MB due to bundled ML Kit ARM-only native libs; `ndk` abiFilters `arm64-v8a`, `armeabi-v7a`)
 - Install to connected phone: `adb install -r app/build/outputs/apk/debug/app-debug.apk` (installing debug over release, or vice versa, fails with a signature mismatch and requires uninstalling `com.japapp` first, which wipes local settings and cost history)
-- Release v1.4 installed in-place over v1.3 on the phone (same release signing key, data preserved).
-- Companion language selectable on home/Settings: `日本語` (Japanese) or `Aussie` (joke/marketing broad Australian English with intentional profanity; pairs English ↔ selected companion, top rotated half). Aussie uses spec code `"en"`, English preset voices + Android `en-AU` fallback, and tap-to-speak for Aussie→English because STT cannot distinguish it from plain English.
+- Release v1.5 installed on wireless-ADB phone CPH1951 (Android 11, API 30); old A142 phone previously ran v1.4. On CPH1951, `adb shell pm grant ... RECORD_AUDIO` is blocked by the OEM; grant from the in-app prompt.
+- Two language selectors on Home/Settings: upright side `English` or `Nederlands`; rotated side `日本語` or `Aussie`. Nederlands ↔ 日本語 is translated directly (no English pivot); Dutch uses Voxtral code `"nl"`, Dutch Mistral voices (Willem voice_3160 default, Lotte voice_3145, Wouter Flemish voice_3157) + Android `nl-NL` fallback. Aussie is the joke/marketing broad Australian English mode with intentional profanity; it uses code `"en"`, English preset voices + Android `en-AU` fallback, and tap-to-speak for Aussie→English because STT cannot distinguish it from plain English. Live Dutch conversation is not yet verified end-to-end.
 - Test mic permission: `adb shell pm grant com.japapp android.permission.RECORD_AUDIO`
 
 ## Secrets and API key

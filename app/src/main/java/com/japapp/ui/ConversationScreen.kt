@@ -108,9 +108,10 @@ fun ConversationScreen(
     val statusBarInset = with(density) { WindowInsets.statusBars.getBottom(this).toDp() }
     val navBarInset = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
 
+    val primary = settings.primaryLanguage
     val companion = settings.companionLanguage
-    val topLanguage = if (settings.swapLanguages) Language.ENGLISH else companion
-    val bottomLanguage = if (settings.swapLanguages) companion else Language.ENGLISH
+    val topLanguage = if (settings.swapLanguages) primary else companion
+    val bottomLanguage = if (settings.swapLanguages) companion else primary
     val topPalette = halfPalette(topLanguage, settings.themeMode)
     val bottomPalette = halfPalette(bottomLanguage, settings.themeMode)
 
@@ -233,7 +234,7 @@ private fun HalfPane(
 ) {
     val palette = halfPalette(language, settings.themeMode)
     val status = effectiveStatus(language, state, connection)
-    val interim = if (language == Language.ENGLISH) state.interimEnglish else state.interimJapanese
+    val interim = if (language == state.primaryLanguage) state.interimEnglish else state.interimJapanese
     val isInterimSide = state.activeSpeaker == language && interim.isNotBlank()
     val turn = state.latestTurn
     val displayText = when {
@@ -267,6 +268,7 @@ private fun HalfPane(
             val bubbleLabel = when (language) {
                 Language.JAPANESE -> if (bubbleActive) "聞き取り中…" else "タップして話す"
                 Language.AUSSIE -> if (bubbleActive) "Listenin', mate…" else "Tap to yarn"
+                Language.DUTCH -> if (bubbleActive) "Luisteren…" else "Tik om te praten"
                 Language.ENGLISH -> if (bubbleActive) "Listening..." else "Tap to speak"
             }
             Row(
@@ -308,6 +310,7 @@ private fun HalfPane(
                             contentDescription = when (language) {
                                 Language.JAPANESE -> "日本語で話す"
                                 Language.AUSSIE -> "Speak Aussie"
+                                Language.DUTCH -> "Spreek Nederlands"
                                 Language.ENGLISH -> "Speak English"
                             }
                         }
@@ -597,12 +600,13 @@ private fun CenterControls(
         )
         ControlIcon(
             icon = Icons.Default.SwapVert,
-            description = "Swap English and Japanese positions",
+            description = "Swap screen positions",
             onClick = onToggleSwap,
         )
         if (!settings.autoLanguageDetection) {
             val label = when (state.manualInputLanguage) {
                 Language.ENGLISH -> "EN"
+                Language.DUTCH -> "NL"
                 Language.JAPANESE -> "日"
                 Language.AUSSIE -> "AU"
             }

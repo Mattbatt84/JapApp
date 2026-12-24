@@ -142,9 +142,13 @@ fun JapAppRoot(viewModel: JapAppViewModel) {
         when (screen) {
             Screen.HOME -> HomeScreen(
                 connection = connection,
+                primaryLanguage = settings.primaryLanguage,
                 companionLanguage = settings.companionLanguage,
                 todayCostUsd = todayCostUsd,
                 lastConversationCostUsd = lastConversationCostUsd,
+                onSelectPrimary = { language ->
+                    viewModel.updateSettings { it.copy(primaryLanguage = language) }
+                },
                 onSelectCompanion = { language ->
                     viewModel.updateSettings { it.copy(companionLanguage = language) }
                 },

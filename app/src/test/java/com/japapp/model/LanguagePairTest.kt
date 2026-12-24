@@ -7,11 +7,48 @@ import org.junit.Test
 
 class LanguagePairTest {
     @Test
-    fun translationTargetUsesSelectedCompanion() {
-        assertEquals(Language.JAPANESE, translationTarget(Language.ENGLISH, Language.JAPANESE))
-        assertEquals(Language.ENGLISH, translationTarget(Language.JAPANESE, Language.JAPANESE))
-        assertEquals(Language.AUSSIE, translationTarget(Language.ENGLISH, Language.AUSSIE))
-        assertEquals(Language.ENGLISH, translationTarget(Language.AUSSIE, Language.AUSSIE))
+    fun translationTargetUsesSelectedPairDirectly() {
+        assertEquals(
+            Language.JAPANESE,
+            translationTarget(Language.ENGLISH, Language.ENGLISH, Language.JAPANESE),
+        )
+        assertEquals(
+            Language.ENGLISH,
+            translationTarget(Language.JAPANESE, Language.ENGLISH, Language.JAPANESE),
+        )
+        assertEquals(
+            Language.JAPANESE,
+            translationTarget(Language.DUTCH, Language.DUTCH, Language.JAPANESE),
+        )
+        assertEquals(
+            Language.DUTCH,
+            translationTarget(Language.JAPANESE, Language.DUTCH, Language.JAPANESE),
+        )
+        assertEquals(
+            Language.AUSSIE,
+            translationTarget(Language.ENGLISH, Language.ENGLISH, Language.AUSSIE),
+        )
+        assertEquals(
+            Language.ENGLISH,
+            translationTarget(Language.AUSSIE, Language.ENGLISH, Language.AUSSIE),
+        )
+        assertEquals(
+            Language.AUSSIE,
+            translationTarget(Language.DUTCH, Language.DUTCH, Language.AUSSIE),
+        )
+        assertEquals(
+            Language.DUTCH,
+            translationTarget(Language.AUSSIE, Language.DUTCH, Language.AUSSIE),
+        )
+    }
+
+    @Test
+    fun dutchSpeaksDutchAndUsesDutchLocales() {
+        assertEquals("nl", Language.DUTCH.code)
+        assertEquals("Nederlands", Language.DUTCH.nativeName)
+        assertEquals("Dutch", Language.DUTCH.englishName)
+        assertEquals("Spreek gewoon", ConversationStatus.READY.label(Language.DUTCH))
+        assertEquals("Vertalen…", ConversationStatus.TRANSLATING.label(Language.DUTCH))
     }
 
     @Test
@@ -28,11 +65,13 @@ class LanguagePairTest {
     }
 
     @Test
-    fun aussieUsesEnglishVoicePresets() {
+    fun voicesMatchEachLanguage() {
         assertEquals(
             MistralVoices.englishVoices.size,
             MistralVoices.optionsFor(Language.AUSSIE).size,
         )
         assertTrue(MistralVoices.labelFor(MistralVoices.DEFAULT_AUSSIE_VOICE_ID, Language.AUSSIE).isNotBlank())
+        assertTrue(MistralVoices.optionsFor(Language.DUTCH).any { it.id == MistralVoices.DEFAULT_DUTCH_VOICE_ID })
+        assertTrue(MistralVoices.labelFor(MistralVoices.DEFAULT_DUTCH_VOICE_ID, Language.DUTCH).contains("Dutch"))
     }
 }

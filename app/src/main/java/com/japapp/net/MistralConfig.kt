@@ -31,6 +31,7 @@ object MistralVoices {
     const val SYSTEM_VOICE_ID = "system"
 
     const val DEFAULT_ENGLISH_VOICE_ID = "voice_1788"
+    const val DEFAULT_DUTCH_VOICE_ID = "voice_3160"
     const val DEFAULT_JAPANESE_VOICE_ID = "voice_3133"
     const val DEFAULT_AUSSIE_VOICE_ID = "voice_3149"
 
@@ -49,6 +50,13 @@ object MistralVoices {
         VoiceOption(SYSTEM_VOICE_ID, "Device voice", com.japapp.model.Language.ENGLISH),
     )
 
+    val dutchVoices = listOf(
+        VoiceOption("voice_3160", "Willem · Dutch male", com.japapp.model.Language.DUTCH),
+        VoiceOption("voice_3145", "Lotte · Dutch female", com.japapp.model.Language.DUTCH),
+        VoiceOption("voice_3157", "Wouter · Flemish male", com.japapp.model.Language.DUTCH),
+        VoiceOption(SYSTEM_VOICE_ID, "Device voice (Nederlands)", com.japapp.model.Language.DUTCH),
+    )
+
     val japaneseVoices = listOf(
         VoiceOption("voice_3133", "Haruto · Japanese male", com.japapp.model.Language.JAPANESE),
         VoiceOption(SYSTEM_VOICE_ID, "Device voice (日本語)", com.japapp.model.Language.JAPANESE),
@@ -58,6 +66,7 @@ object MistralVoices {
         return when (language) {
             com.japapp.model.Language.ENGLISH,
             com.japapp.model.Language.AUSSIE -> englishVoices
+            com.japapp.model.Language.DUTCH -> dutchVoices
             com.japapp.model.Language.JAPANESE -> japaneseVoices
         }
     }

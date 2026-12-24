@@ -19,6 +19,7 @@ data class AppSettings(
     val autoLanguageDetection: Boolean = true,
 
     // Translation
+    val primaryLanguage: Language = Language.ENGLISH,
     val companionLanguage: Language = Language.JAPANESE,
     val translationMode: TranslationMode = TranslationMode.FAST,
     val japaneseStyle: JapaneseStyle = JapaneseStyle.POLITE,
@@ -28,9 +29,11 @@ data class AppSettings(
 
     // Audio
     val englishVoiceId: String = MistralVoices.DEFAULT_ENGLISH_VOICE_ID,
+    val dutchVoiceId: String = MistralVoices.DEFAULT_DUTCH_VOICE_ID,
     val japaneseVoiceId: String = MistralVoices.DEFAULT_JAPANESE_VOICE_ID,
     val aussieVoiceId: String = MistralVoices.DEFAULT_AUSSIE_VOICE_ID,
     val englishSpeed: Float = 1.0f,
+    val dutchSpeed: Float = 1.0f,
     val japaneseSpeed: Float = 1.0f,
     val aussieSpeed: Float = 1.0f,
     val playbackVolume: Float = 1.0f,
@@ -45,12 +48,14 @@ data class AppSettings(
 ) {
     fun speedFor(language: Language): Float = when (language) {
         Language.ENGLISH -> englishSpeed
+        Language.DUTCH -> dutchSpeed
         Language.JAPANESE -> japaneseSpeed
         Language.AUSSIE -> aussieSpeed
     }
 
     fun voiceIdFor(language: Language): String = when (language) {
         Language.ENGLISH -> englishVoiceId
+        Language.DUTCH -> dutchVoiceId
         Language.JAPANESE -> japaneseVoiceId
         Language.AUSSIE -> aussieVoiceId
     }
@@ -76,6 +81,11 @@ class SettingsRepository(context: Context) {
             echoCancellation = prefs.getBoolean(KEY_ECHO_CANCELLATION, defaults.echoCancellation),
             silenceDurationMs = prefs.getInt(KEY_SILENCE_DURATION, defaults.silenceDurationMs),
             autoLanguageDetection = prefs.getBoolean(KEY_AUTO_LANGUAGE, defaults.autoLanguageDetection),
+            primaryLanguage = if (prefs.getString(KEY_PRIMARY_LANGUAGE, null) == Language.DUTCH.name) {
+                Language.DUTCH
+            } else {
+                Language.ENGLISH
+            },
             companionLanguage = if (prefs.getString(KEY_COMPANION_LANGUAGE, null) == Language.AUSSIE.name) {
                 Language.AUSSIE
             } else {
@@ -87,9 +97,11 @@ class SettingsRepository(context: Context) {
             showOriginalTranscription = prefs.getBoolean(KEY_SHOW_ORIGINAL, defaults.showOriginalTranscription),
             showTranslatedText = prefs.getBoolean(KEY_SHOW_TRANSLATED, defaults.showTranslatedText),
             englishVoiceId = prefs.getString(KEY_ENGLISH_VOICE, defaults.englishVoiceId) ?: defaults.englishVoiceId,
+            dutchVoiceId = prefs.getString(KEY_DUTCH_VOICE, defaults.dutchVoiceId) ?: defaults.dutchVoiceId,
             japaneseVoiceId = prefs.getString(KEY_JAPANESE_VOICE, defaults.japaneseVoiceId) ?: defaults.japaneseVoiceId,
             aussieVoiceId = prefs.getString(KEY_AUSSIE_VOICE, defaults.aussieVoiceId) ?: defaults.aussieVoiceId,
             englishSpeed = prefs.getFloat(KEY_ENGLISH_SPEED, defaults.englishSpeed),
+            dutchSpeed = prefs.getFloat(KEY_DUTCH_SPEED, defaults.dutchSpeed),
             japaneseSpeed = prefs.getFloat(KEY_JAPANESE_SPEED, defaults.japaneseSpeed),
             aussieSpeed = prefs.getFloat(KEY_AUSSIE_SPEED, defaults.aussieSpeed),
             playbackVolume = prefs.getFloat(KEY_VOLUME, defaults.playbackVolume),
@@ -109,6 +121,7 @@ class SettingsRepository(context: Context) {
             .putBoolean(KEY_ECHO_CANCELLATION, settings.echoCancellation)
             .putInt(KEY_SILENCE_DURATION, settings.silenceDurationMs)
             .putBoolean(KEY_AUTO_LANGUAGE, settings.autoLanguageDetection)
+            .putString(KEY_PRIMARY_LANGUAGE, settings.primaryLanguage.name)
             .putString(KEY_COMPANION_LANGUAGE, settings.companionLanguage.name)
             .putString(KEY_TRANSLATION_MODE, settings.translationMode.name)
             .putString(KEY_JAPANESE_STYLE, settings.japaneseStyle.name)
@@ -116,9 +129,11 @@ class SettingsRepository(context: Context) {
             .putBoolean(KEY_SHOW_ORIGINAL, settings.showOriginalTranscription)
             .putBoolean(KEY_SHOW_TRANSLATED, settings.showTranslatedText)
             .putString(KEY_ENGLISH_VOICE, settings.englishVoiceId)
+            .putString(KEY_DUTCH_VOICE, settings.dutchVoiceId)
             .putString(KEY_JAPANESE_VOICE, settings.japaneseVoiceId)
             .putString(KEY_AUSSIE_VOICE, settings.aussieVoiceId)
             .putFloat(KEY_ENGLISH_SPEED, settings.englishSpeed)
+            .putFloat(KEY_DUTCH_SPEED, settings.dutchSpeed)
             .putFloat(KEY_JAPANESE_SPEED, settings.japaneseSpeed)
             .putFloat(KEY_AUSSIE_SPEED, settings.aussieSpeed)
             .putFloat(KEY_VOLUME, settings.playbackVolume)
@@ -143,6 +158,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_ECHO_CANCELLATION = "echo_cancellation"
         private const val KEY_SILENCE_DURATION = "silence_duration_ms"
         private const val KEY_AUTO_LANGUAGE = "auto_language_detection"
+        private const val KEY_PRIMARY_LANGUAGE = "primary_language"
         private const val KEY_COMPANION_LANGUAGE = "companion_language"
         private const val KEY_TRANSLATION_MODE = "translation_mode"
         private const val KEY_JAPANESE_STYLE = "japanese_style"
@@ -150,9 +166,11 @@ class SettingsRepository(context: Context) {
         private const val KEY_SHOW_ORIGINAL = "show_original"
         private const val KEY_SHOW_TRANSLATED = "show_translated"
         private const val KEY_ENGLISH_VOICE = "english_voice"
+        private const val KEY_DUTCH_VOICE = "dutch_voice"
         private const val KEY_JAPANESE_VOICE = "japanese_voice"
         private const val KEY_AUSSIE_VOICE = "aussie_voice"
         private const val KEY_ENGLISH_SPEED = "english_speed"
+        private const val KEY_DUTCH_SPEED = "dutch_speed"
         private const val KEY_JAPANESE_SPEED = "japanese_speed"
         private const val KEY_AUSSIE_SPEED = "aussie_speed"
         private const val KEY_VOLUME = "playback_volume"

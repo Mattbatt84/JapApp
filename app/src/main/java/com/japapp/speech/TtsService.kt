@@ -210,12 +210,17 @@ class TtsService(
         val engine = ensureTts() ?: return@withContext AndroidTtsOutcome(false, 0L, "Device TTS unavailable")
         val primaryLocale = when (language) {
             Language.JAPANESE -> Locale.JAPAN
+            Language.DUTCH -> Locale("nl", "NL")
             Language.AUSSIE -> Locale("en", "AU")
             Language.ENGLISH -> Locale.UK
         }
         var langResult = engine.setLanguage(primaryLocale)
         if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-            val fallbackLocale = if (language == Language.JAPANESE) Locale.JAPANESE else Locale.ENGLISH
+            val fallbackLocale = when (language) {
+                Language.JAPANESE -> Locale.JAPANESE
+                Language.DUTCH -> Locale("nl")
+                else -> Locale.ENGLISH
+            }
             langResult = engine.setLanguage(fallbackLocale)
         }
         if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {

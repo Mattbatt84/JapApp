@@ -87,6 +87,28 @@ fun halfPalette(language: Language, mode: ThemeMode): HalfPalette {
                 divider = Color(0x55305B41),
             )
         }
+
+        Language.DUTCH -> if (dark) {
+            HalfPalette(
+                background = listOf(Color(0xFF9A3412), Color(0xFF5B1A0A)),
+                text = Color(0xFFFFF7ED),
+                textSecondary = Color(0xFFFED7AA),
+                card = Color(0x26FFFFFF),
+                cardBorder = Color(0x4DFFFFFF),
+                accent = Color(0xFFFDBA74),
+                divider = Color(0x55FFFFFF),
+            )
+        } else {
+            HalfPalette(
+                background = listOf(Color(0xFFFFF1E0), Color(0xFFFFDCB8)),
+                text = Color(0xFF3B1A0A),
+                textSecondary = Color(0xFF7C3A1D),
+                card = Color(0xD9FFFFFF),
+                cardBorder = Color(0x33000000),
+                accent = Color(0xFFC2410C),
+                divider = Color(0x557C3A1D),
+            )
+        }
     }
 }
 
