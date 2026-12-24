@@ -3,6 +3,18 @@
 All notable changes to JapApp are recorded here, newest first.
 A local Git repository is prepared for GitHub publication; rollback is by restoring the previous source/APK state or the prior release APK (see each entry).
 
+## 2026-12-24 — Non-tapped side switches to muted-mic standby animation (v2.2)
+
+- **Task:** Give the non-tapped half its own clear standby animation/status when one side has tapped to speak: muted-mic slow-pulse icon + localised waiting text; tapped side keeps the listening waveform. While that speaker is being recorded, the other half stays in standby instead of anything listening-like; after speech ends it returns to the thinking indicator. Bump to v2.2 (versionCode 13).
+- **Reason:** User feedback: tapping the Japanese tap-to-speak bubble left the Dutch half looking like it was also listening to the same mic; they wanted the Dutch animation to visibly change to show it is not listening / waiting.
+- **Environment:** Local workspace, GitHub `Mattbatt84/JapApp`, wireless phone CPH1951 (Android 11).
+- **Files modified:** `model/Models.kt` (`ConversationStatus.STANDBY`, label texts, `standbyLabel(language, other)`), `ui/ConversationScreen.kt` (`effectiveStatus` returns STANDBY for non-tapped/non-speaker half while armed/recording; `StandbyIndicator` muted-mic pulsing icon; status pill/centre use `standbyLabel`; compact standby indicator when text present), `test/.../LanguagePairTest.kt` (standby label tests), `app/build.gradle.kts` (`versionCode 13`, `versionName 2.2`), `ui/AboutDialog.kt` (Version 2.2), `README.md`, `CHANGELOG.md`, `AGENTS.md`, root `JapApp.apk`.
+- **Functionality changed:** Tapping a bubble immediately shows the listening waveform on that side and a muted-mic standby animation on the other side (Dutch: “Wachten op 日本語…”, English: “Waiting for 日本語…”, Japanese: “Nederlandsの番です…”, Aussie: fun equivalent). During recording the non-speaker side remains in standby; after speech ends it shows thinking/translating as before. Auto language detection behaviour from v2.0 unchanged.
+- **Configuration/database changes:** None.
+- **Tests/validation:** `testDebugUnitTest` passed; signed release v2.2 built and installed on CPH1951 Android 11; not yet visually re-tested with live speech after install.
+- **Outstanding/limitations:** Auto-start without tapping still shows listening on both sides briefly until the speaker is identified (by design).
+- **Rollback:** Revert listed files, restore versionCode 12/versionName 2.1 and previous root `JapApp.apk`.
+
 ## 2026-12-24 — Only tapped side shows listening while speaking (v2.1)
 
 - **Task:** When a tap-to-speak bubble is pressed, show the live listening waveform/status only on the tapped side and show the thinking indicator on the other half while that utterance is captured; auto language detection still decides the actual language. Bump to v2.1 (versionCode 12).

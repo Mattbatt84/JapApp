@@ -2,7 +2,7 @@
 
 **One phone, two languages, zero awkward pointing at menus.**
 
-**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v2.1, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
+**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v2.2, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
 
 JapApp turns an Android phone into a two-way interpreter you can drop on a table or bar between two people: **English or Nederlands ↔ 日本語** (plus **Aussie mode** for broad, colourful Australian English and a laugh). One half of the screen faces each person — the top half is flipped upside down so whoever is sitting across from you can read their side right-way-up. Talk normally. JapApp works out who is speaking, turns it into text, translates it, and says it back out loud in the other language, automatically.
 
@@ -144,7 +144,7 @@ For the signed, minified release build, use `.\gradlew.bat :app:assembleRelease`
 ## Handy things to know
 
 - **Switch languages on the home screen** — English or Nederlands on the upright side, 日本語 or Aussie on the rotated side. The choices are saved.
-- **Tap the bubble on either half** to jump in while the other person's translation is still playing; it stops the playback and listens immediately. Only the tapped side shows the live listening waveform/status while the other half shows the thinking indicator until the sentence is recognised. On English ↔ 日本語 and Nederlands ↔ 日本語 the recogniser still auto-detects whoever actually speaks next, so tapping one bubble can never force the other person's speech through the wrong language. On Aussie modes the bubble also pins the Aussie direction because English and Aussie share the same recogniser code.
+- **Tap the bubble on either half** to jump in while the other person's translation is still playing; it stops the playback and listens immediately. The tapped side shows the live listening waveform/status; the other half immediately switches to a distinct muted-mic **standby** animation (e.g. “Wachten op 日本語…”, “Waiting for Nederlands…”) so it's obvious only one side is listening, then moves to thinking while the sentence is processed. On English ↔ 日本語 and Nederlands ↔ 日本語 the recogniser still auto-detects whoever actually speaks next, so tapping one bubble can never force the other person's speech through the wrong language. On Aussie modes the bubble also pins the Aussie direction because English and Aussie share the same recogniser code.
 - **Pause / End lives in the small centre pill** between the two halves, alongside history, swap, and (when auto-detect is off) a manual EN/NL/日/AU toggle for the selected pair.
 - **The History button** shows the whole conversation with replay and copy buttons, plus the cost of this conversation and today's total.
 - **Settings → Tests** lets you check the microphone and both voices before you're relying on it in public.

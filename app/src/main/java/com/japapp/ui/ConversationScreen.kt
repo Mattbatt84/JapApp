@@ -1,6 +1,11 @@
 package com.japapp.ui
 
 import android.widget.Toast
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,6 +38,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
@@ -82,6 +88,7 @@ import com.japapp.model.ConversationTurn
 import com.japapp.model.ConversationUiState
 import com.japapp.model.Language
 import com.japapp.model.label
+import com.japapp.model.standbyLabel
 import com.japapp.net.CostEstimator
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -204,16 +211,18 @@ private fun effectiveStatus(
     if (!state.active) return ConversationStatus.READY
     if (state.paused) return ConversationStatus.PAUSED
     if (state.reconnecting || !connection.networkAvailable) return ConversationStatus.RECONNECTING
-    if (state.armedSpeaker == language) return ConversationStatus.LISTENING
+    if (state.armedSpeaker != null) {
+        return if (state.armedSpeaker == language) ConversationStatus.LISTENING else ConversationStatus.STANDBY
+    }
     val base = state.statusFor(language)
     if (state.recordingSpeech) {
         val speaker = state.activeSpeaker
         return when {
             speaker == language -> ConversationStatus.LISTENING
-            speaker == null -> if (base == ConversationStatus.PLAYING) base else ConversationStatus.LISTENING
+            speaker != null -> ConversationStatus.STANDBY
             base == ConversationStatus.PLAYING -> base
             base == ConversationStatus.TRANSLATING -> base
-            else -> ConversationStatus.PROCESSING
+            else -> ConversationStatus.LISTENING
         }
     }
     return base
@@ -234,6 +243,8 @@ private fun HalfPane(
 ) {
     val palette = halfPalette(language, settings.themeMode)
     val status = effectiveStatus(language, state, connection)
+    val otherLanguage = if (language == state.primaryLanguage) state.companionLanguage else state.primaryLanguage
+    val statusText = if (status == ConversationStatus.STANDBY) standbyLabel(language, otherLanguage) else status.label(language)
     val interim = if (language == state.primaryLanguage) state.interimEnglish else state.interimJapanese
     val isInterimSide = state.activeSpeaker == language && interim.isNotBlank()
     val turn = state.latestTurn
@@ -360,7 +371,7 @@ private fun HalfPane(
                                     .background(
                                         when (status) {
                                             ConversationStatus.RECONNECTING -> Color(0xFFFFB86B)
-                                            ConversationStatus.PAUSED -> palette.textSecondary
+                                            ConversationStatus.PAUSED, ConversationStatus.STANDBY -> palette.textSecondary
                                             else -> palette.accent
                                         },
                                         CircleShape,
@@ -370,7 +381,7 @@ private fun HalfPane(
                         }
                     }
                     Text(
-                        text = status.label(language),
+                        text = statusText,
                         color = palette.text,
                         fontSize = 15.5.sp,
                         fontWeight = FontWeight.Bold,
@@ -408,6 +419,12 @@ private fun HalfPane(
                                 .width(200.dp)
                                 .height(78.dp),
                         )
+                        ConversationStatus.STANDBY -> StandbyIndicator(
+                            tint = palette.textSecondary,
+                            container = palette.card,
+                            size = 68.dp,
+                            iconSize = 30.dp,
+                        )
                         ConversationStatus.PROCESSING, ConversationStatus.TRANSLATING -> ThinkingDots(
                             color = palette.accent,
                             modifier = Modifier.height(34.dp),
@@ -434,7 +451,7 @@ private fun HalfPane(
                     }
                     Spacer(Modifier.height(18.dp))
                     Text(
-                        text = status.label(language),
+                        text = statusText,
                         color = palette.text,
                         fontSize = (27f * settings.textScale.coerceIn(0.85f, 1.3f)).sp,
                         fontWeight = FontWeight.Bold,
@@ -461,6 +478,12 @@ private fun HalfPane(
                                 modifier = Modifier
                                     .width(175.dp)
                                     .height(48.dp),
+                            )
+                            ConversationStatus.STANDBY -> StandbyIndicator(
+                                tint = palette.textSecondary,
+                                container = palette.card,
+                                size = 38.dp,
+                                iconSize = 18.dp,
                             )
                             ConversationStatus.PROCESSING, ConversationStatus.TRANSLATING -> ThinkingDots(
                                 color = palette.accent,
@@ -540,6 +563,37 @@ private fun HalfPane(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun StandbyIndicator(
+    tint: Color,
+    container: Color,
+    size: Dp,
+    iconSize: Dp,
+) {
+    val transition = rememberInfiniteTransition(label = "standby")
+    val alpha by transition.animateFloat(
+        initialValue = 0.4f,
+        targetValue = 0.9f,
+        animationSpec = infiniteRepeatable(tween(1500), RepeatMode.Reverse),
+        label = "standbyAlpha",
+    )
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(container)
+            .border(1.dp, tint.copy(alpha = 0.4f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Default.MicOff,
+            contentDescription = null,
+            tint = tint.copy(alpha = alpha),
+            modifier = Modifier.size(iconSize),
+        )
     }
 }
 

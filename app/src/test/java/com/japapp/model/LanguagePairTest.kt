@@ -53,6 +53,14 @@ class LanguagePairTest {
     }
 
     @Test
+    fun standbyLabelsDescribeTheOtherSide() {
+        assertEquals("Wachten op 日本語…", standbyLabel(Language.DUTCH, Language.JAPANESE))
+        assertEquals("Waiting for Nederlands…", standbyLabel(Language.ENGLISH, Language.DUTCH))
+        assertEquals("Nederlandsの番です…", standbyLabel(Language.JAPANESE, Language.DUTCH))
+        assertTrue(ConversationStatus.STANDBY.label(Language.DUTCH).isNotBlank())
+    }
+
+    @Test
     fun dutchSpeaksDutchAndUsesDutchLocales() {
         assertEquals("nl", Language.DUTCH.code)
         assertEquals("Nederlands", Language.DUTCH.nativeName)

@@ -33,6 +33,7 @@ fun tapForcedLanguage(autoDetectionEnabled: Boolean, companion: Language, armed:
 enum class ConversationStatus {
     READY,
     LISTENING,
+    STANDBY,
     PROCESSING,
     TRANSLATING,
     PLAYING,
@@ -52,6 +53,12 @@ fun ConversationStatus.label(language: Language): String = when (this) {
         Language.DUTCH -> "Luisteren…"
         Language.JAPANESE -> "聞き取り中…"
         Language.AUSSIE -> "Listenin' up, mate…"
+    }
+    ConversationStatus.STANDBY -> when (language) {
+        Language.ENGLISH -> "Waiting for the other speaker…"
+        Language.DUTCH -> "Wachten op de andere spreker…"
+        Language.JAPANESE -> "相手の番です…"
+        Language.AUSSIE -> "Hang tight — other legend's havin' a yarn…"
     }
     ConversationStatus.PROCESSING -> when (language) {
         Language.ENGLISH -> "Thinking..."
@@ -83,6 +90,14 @@ fun ConversationStatus.label(language: Language): String = when (this) {
         Language.JAPANESE -> "再接続中…"
         Language.AUSSIE -> "Reckon we lost the net — hang on…"
     }
+}
+
+/** Text for the non-tapped half while the other speaker has the floor. */
+fun standbyLabel(language: Language, other: Language): String = when (language) {
+    Language.ENGLISH -> "Waiting for ${other.nativeName}…"
+    Language.DUTCH -> "Wachten op ${other.nativeName}…"
+    Language.JAPANESE -> "${other.nativeName}の番です…"
+    Language.AUSSIE -> "Hang tight — ${other.nativeName} is havin' a yarn…"
 }
 
 data class ConversationTurn(
