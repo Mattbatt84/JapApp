@@ -188,7 +188,7 @@ class MistralClient(private val keyStore: ApiKeyStore) {
             .put("model", model)
             .put("messages", messages)
             .put("temperature", 0.0)
-            .put("max_tokens", 512)
+            .put("max_tokens", 2048)
             .put("stream", false)
 
         val body = payload.toString().toRequestBody(JSON_MEDIA_TYPE)
@@ -212,7 +212,8 @@ class MistralClient(private val keyStore: ApiKeyStore) {
                     val elapsed = (System.nanoTime() - started) / 1_000_000L
                     val json = JSONObject(raw)
                     val choices = json.optJSONArray("choices")
-                    val content = choices?.optJSONObject(0)?.optJSONObject("message")?.optString("content")?.trim().orEmpty()
+                    val message = choices?.optJSONObject(0)?.optJSONObject("message")
+                    val content = TranslationContentParser.extract(message)
                     val cleaned = cleanTranslation(content)
                     if (cleaned.isBlank()) throw MistralException("Empty translation received", retryable = true)
                     val usage = json.optJSONObject("usage")

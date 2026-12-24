@@ -3,6 +3,18 @@
 All notable changes to JapApp are recorded here, newest first.
 A local Git repository is prepared for GitHub publication; rollback is by restoring the previous source/APK state or the prior release APK (see each entry).
 
+## 2026-12-24 — Parse reasoning-model content blocks; stop showing raw thinking JSON (v2.4)
+
+- **Task:** Fix Natural translation displaying raw JSON `[{"type":"thinking","thinking":...` in the translation card. Add `TranslationContentParser` to extract only final text blocks from Mistral chat responses whose `content` is an array of typed blocks or stringified blocks (ignoring `thinking`/`reasoning` blocks); increase `max_tokens` from 512 to 2048 so reasoning models can finish thinking and produce the translation. Bump to v2.4 (versionCode 15).
+- **Reason:** Screenshot after v2.3 showed Japanese transcript correctly as 「空港はどこですか。」 but English half displayed raw reasoning JSON because `mistral-large-latest` (Natural default) returned structured content blocks and `optString("content")` stringified the array; 512 max_tokens also truncated thinking.
+- **Environment:** Local workspace, GitHub `Mattbatt84/JapApp`, wireless phone CPH1951 (Android 11).
+- **Files modified/created:** new `net/TranslationContentParser.kt`, `net/MistralClient.kt` (uses parser; max_tokens 2048), new `test/.../net/TranslationContentParserTest.kt`, `app/build.gradle.kts` (`versionCode 15`, `versionName 2.4`), `ui/AboutDialog.kt` (Version 2.4), `README.md`, `CHANGELOG.md`, `AGENTS.md`, root `JapApp.apk`.
+- **Functionality changed:** Final translation text is extracted from thinking+text blocks; thinking-only response now returns empty (retried/error) instead of dumping raw JSON; translation max output tokens raised. Accuracy-first STT/raw mic/strict prompt from v2.3 unchanged.
+- **Configuration/database changes:** None.
+- **Tests/validation:** `testDebugUnitTest` including `TranslationContentParserTest` passed; signed release v2.4 built and installed on CPH1951 Android 11. Verified on-device screenshot before fix showed correct Japanese transcript and raw thinking JSON; not yet re-verified live English output after parser fix.
+- **Outstanding/limitations:** Natural model reasoning adds token usage/latency; long thinking outputs may still occasionally hit token limit (now 2048).
+- **Rollback:** Revert listed files, restore versionCode 14/versionName 2.3 and previous root `JapApp.apk`.
+
 ## 2026-12-24 — Accuracy-first STT, raw mic capture and strict translation prompt (v2.3)
 
 - **Task:** Improve translation accuracy after Japanese "where is the airport?" came back as "where is the bathroom?". Switch all pairs from realtime streaming to Mistral file transcription (54 languages incl. Japanese/Dutch); default audio capture to raw `VOICE_RECOGNITION` with echo cancellation/noise suppression off; increase pre-roll to 500 ms, lower VAD threshold, reduce post-playback ignore to 60 ms; tighten the translation prompt to translate only the exact transcript and never substitute a different common phrase; set temperature 0.0; default translation mode to Natural (Mistral Large + context); reset old audio/translation-mode prefs via new v2 pref keys; bump to v2.3 (versionCode 14).

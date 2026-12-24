@@ -21,8 +21,8 @@ android {
         applicationId = "com.japapp"
         minSdk = 28
         targetSdk = 36
-        versionCode = 14
-        versionName = "2.3"
+        versionCode = 15
+        versionName = "2.4"
         ndk {
             // Physical phones only; drops emulator-only OCR native libraries from the APK.
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
@@ -100,4 +100,6 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+    // Real org.json for JVM unit tests (android.jar stubs throw "not mocked").
+    testImplementation("org.json:json:20240303")
 }
