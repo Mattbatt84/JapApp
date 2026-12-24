@@ -2,7 +2,7 @@
 
 **One phone, two languages, zero awkward pointing at menus.**
 
-**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v2.4, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
+**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v2.5, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
 
 JapApp turns an Android phone into a two-way interpreter you can drop on a table or bar between two people: **English or Nederlands ↔ 日本語** (plus **Aussie mode** for broad, colourful Australian English and a laugh). One half of the screen faces each person — the top half is flipped upside down so whoever is sitting across from you can read their side right-way-up. Talk normally. JapApp works out who is speaking, turns it into text, translates it, and says it back out loud in the other language, automatically.
 
@@ -57,7 +57,8 @@ Aussie and plain English use the same speech recogniser, so auto-detection can't
 - **Selectable languages on both sides** — English or Nederlands on the upright half, 日本語 or Aussie on the rotated half. Each language has its own flag, colours, statuses, tap bubble, translation style and voice; Nederlands ↔ 日本語 is translated directly.
 - **Automatic language detection** — English, Nederlands and Japanese are picked up on the fly (the selected pair is shortlisted for recognition). Tap-to-speak bubbles force a language whenever you want to be sure, including the Aussie side when both halves use English.
 - **Accurate transcription** — every pair now uses Mistral's file transcription endpoint (54 languages, including Japanese and Dutch) after the sentence ends, prioritising accuracy over instant streaming. It adds a second or two of latency but stops common-phrase mis-hearings.
-- **Accurate translation** — **Natural** is now the default, using Mistral Large with recent context and a strict "translate exactly this transcript, never substitute a common phrase" instruction; **Fast** (Mistral Small) is still selectable. Polite or casual Japanese is available too.
+- **Accurate & fast translation** — **Fast** (Mistral Small) is the default again for quick replies with the strict "translate exactly this transcript, never substitute a common phrase" instruction; **Natural** (Mistral Large with reasoning/context) is still selectable for tricky sentences. Polite or casual Japanese is available too. Silence wait defaults to 400 ms.
+- **Testing back-translation** — Settings → Translation → **Testing: back-translation on 日本語 side** adds a small testing line on the Japanese half showing what its Japanese text means back in English/Nederlands. Off by default; uses one extra Fast Mistral request per English/Dutch line when enabled.
 - **Cleaner microphone by default** — uses Android's raw `VOICE_RECOGNITION` source with echo/noise processing off by default, longer 500 ms pre-roll and a lower VAD threshold so far-field Japanese/Dutch sentences aren't clipped; the old echo/noise switches remain in Settings if you need them.
 - **Real voice playback** — translated phrases are spoken automatically with a choice of English and Japanese voices, adjustable speed and volume. If Mistral speech is unavailable, the phone's built-in voice takes over.
 - **Conversation history** — replay or copy any earlier line from the session, or clear it when you're done. History is temporary and lives only for that conversation.

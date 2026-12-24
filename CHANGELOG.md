@@ -3,6 +3,18 @@
 All notable changes to JapApp are recorded here, newest first.
 A local Git repository is prepared for GitHub publication; rollback is by restoring the previous source/APK state or the prior release APK (see each entry).
 
+## 2026-12-24 — Speed defaults and testing back-translation toggle (v2.5)
+
+- **Task:** Restore speed without losing the v2.3 accuracy fixes: default translation back to Fast (Mistral Small), lower default silence wait from 800 ms to 400 ms (new pref key), cap Fast max_tokens at 300 (Natural stays 2048). Add a **Testing: back-translation on 日本語 side** switch in Settings → Translation; when on, the Japanese half also shows the English/Dutch meaning of its Japanese text (back-translation for English/Dutch→Japanese turns; reuses the primary translation for Japanese→English/Dutch turns). Bump to v2.5 (versionCode 16).
+- **Reason:** User requested roughly half the turn latency without reverting file STT/raw mic/strict prompt, and a testing toggle to see how well Japanese translations capture what was said.
+- **Environment:** Local workspace, GitHub `Mattbatt84/JapApp`, wireless phone CPH1951 (Android 11).
+- **Files modified:** `data/AppSettings.kt` (`translationMode` default FAST, `silenceDurationMs` default 400, new `testingBackTranslation` + pref key, v3 translation-mode pref key / v2 silence key), `net/MistralClient.kt` (`max_tokens`: 300 Fast / 2048 Natural), `model/Models.kt` (`ConversationTurn.testingBackTranslation`), `JapAppViewModel.kt` (populates testing back-translation; async Fast back-translation job for English/Dutch→Japanese turns; records its token cost to daily tracker; `updateTurnBackTranslation`), `ui/ConversationScreen.kt` (Japanese half shows “Test · English/Nederlands” divider + back-translation when toggle on), `ui/SettingsScreen.kt` (Testing switch in Translation card), `test/.../AppSettingsTest.kt`, `app/build.gradle.kts` (`versionCode 16`, `versionName 2.5`), `ui/AboutDialog.kt` (Version 2.5), `README.md`, `CHANGELOG.md`, `AGENTS.md`, root `JapApp.apk`.
+- **Functionality changed:** Fast mode is default again (much faster; strict prompt + temperature 0 kept); silence detection defaults to 400 ms; Testing toggle shows back-translation on the Japanese half (English or Dutch matching the primary side). v2.4 reasoning-block parser still protects Natural mode.
+- **Configuration/database changes:** SharedPreferences `testing_back_translation`; renamed keys `translation_mode_v3` (default FAST), `silence_duration_ms_v2` (default 400). No database.
+- **Tests/validation:** `testDebugUnitTest` passed; signed release v2.5 built and installed on CPH1951 Android 11. Not yet verified: live back-translation display with toggle on and real speech.
+- **Outstanding/limitations:** Back-translation adds one extra Fast request per English/Dutch→Japanese turn when enabled and only appears after that call returns (main translation/TTS is not blocked); Japanese→English/Dutch reuses the existing translation as the testing line.
+- **Rollback:** Revert listed files, restore versionCode 15/versionName 2.4 and previous root `JapApp.apk`.
+
 ## 2026-12-24 — Parse reasoning-model content blocks; stop showing raw thinking JSON (v2.4)
 
 - **Task:** Fix Natural translation displaying raw JSON `[{"type":"thinking","thinking":...` in the translation card. Add `TranslationContentParser` to extract only final text blocks from Mistral chat responses whose `content` is an array of typed blocks or stringified blocks (ignoring `thinking`/`reasoning` blocks); increase `max_tokens` from 512 to 2048 so reasoning models can finish thinking and produce the translation. Bump to v2.4 (versionCode 15).

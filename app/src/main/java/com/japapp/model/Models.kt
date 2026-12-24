@@ -113,6 +113,7 @@ data class ConversationTurn(
     val totalMs: Long = 0L,
     val translationModel: String = "",
     val audioDurationMs: Long = 0L,
+    val testingBackTranslation: String = "",
 )
 
 data class ConversationUiState(

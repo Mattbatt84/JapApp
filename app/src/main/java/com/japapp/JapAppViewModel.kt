@@ -16,6 +16,7 @@ import com.japapp.data.ApiKeyStore
 import com.japapp.data.AppSettings
 import com.japapp.data.CostRepository
 import com.japapp.data.SettingsRepository
+import com.japapp.data.TranslationMode
 import com.japapp.model.ApiKeyInfo
 import com.japapp.model.ConnectionUiState
 import com.japapp.model.KeyValidationState
@@ -1183,6 +1184,8 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         val translationReadyMs = ((System.nanoTime() - speechEndedAt) / 1_000_000L).coerceAtLeast(1L)
+        val testingBackTranslation = settings.testingBackTranslation && companion == Language.JAPANESE
+        val initialBackTranslation = if (testingBackTranslation && language == Language.JAPANESE) translation.text else ""
         val turn = ConversationTurn(
             id = item.id,
             speaker = language,
@@ -1196,6 +1199,7 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
             totalMs = translationReadyMs,
             translationModel = translation.model,
             audioDurationMs = item.durationMs,
+            testingBackTranslation = initialBackTranslation,
         )
 
         val wantAutoPlay = settings.autoSpeakTranslations
@@ -1221,6 +1225,28 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
                     statusEnglish = ConversationStatus.READY,
                     statusJapanese = if (wantAutoPlay) ConversationStatus.TRANSLATING else ConversationStatus.READY,
                 )
+            }
+        }
+
+        if (testingBackTranslation && language != Language.JAPANESE) {
+            // Testing aid: asynchronously back-translate the Japanese output into the primary
+            // language so the Japanese half can show what that Japanese actually means.
+            viewModelScope.launch(Dispatchers.IO) {
+                runCatching {
+                    mistral.translate(
+                        text = translation.text,
+                        sourceLanguage = Language.JAPANESE,
+                        settings = settings.copy(translationMode = TranslationMode.FAST),
+                        recentTurns = emptyList(),
+                        manualTargetOverride = primary,
+                    )
+                }.onSuccess { back ->
+                    recordCost(
+                        CostEstimator.translationCost(back.model, back.promptTokens, back.completionTokens),
+                        includeInConversation = false,
+                    )
+                    updateTurnBackTranslation(turn.id, back.text)
+                }
             }
         }
 
@@ -1328,6 +1354,18 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         _conversation.update { s ->
             if (item.id != currentUtteranceId) return@update s
             s.copy(statusEnglish = english, statusJapanese = japanese)
+        }
+    }
+
+    private fun updateTurnBackTranslation(turnId: Long, text: String) {
+        _conversation.update { s ->
+            if (!s.active) return@update s
+            fun ConversationTurn.withBack(): ConversationTurn =
+                if (id == turnId) copy(testingBackTranslation = text) else this
+            s.copy(
+                latestTurn = s.latestTurn?.withBack(),
+                history = s.history.map { it.withBack() },
+            )
         }
     }
 

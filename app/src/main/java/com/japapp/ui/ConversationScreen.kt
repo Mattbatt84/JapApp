@@ -46,6 +46,7 @@ import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -72,6 +73,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -538,6 +540,31 @@ private fun HalfPane(
                                     fontSize = textSize.sp,
                                     lineHeight = lineHeight.sp,
                                     fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                            val testingBack = turn?.testingBackTranslation?.takeIf { it.isNotBlank() }
+                            if (language == Language.JAPANESE && settings.testingBackTranslation && !isInterimSide && testingBack != null) {
+                                HorizontalDivider(
+                                    color = palette.textSecondary.copy(alpha = 0.35f),
+                                    thickness = 1.dp,
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = if (state.primaryLanguage == Language.DUTCH) "Test · Nederlands" else "Test · English",
+                                    color = palette.textSecondary,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.3.sp,
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = testingBack,
+                                    color = palette.textSecondary,
+                                    fontSize = (textSize * 0.72f).coerceIn(13f, 22f).sp,
+                                    lineHeight = (textSize * 0.96f).coerceIn(18f, 30f).sp,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 3,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                             if (canReplay) {

@@ -21,8 +21,8 @@ android {
         applicationId = "com.japapp"
         minSdk = 28
         targetSdk = 36
-        versionCode = 15
-        versionName = "2.4"
+        versionCode = 16
+        versionName = "2.5"
         ndk {
             // Physical phones only; drops emulator-only OCR native libraries from the APK.
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")

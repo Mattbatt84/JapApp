@@ -343,6 +343,14 @@ fun SettingsScreen(
                     description = "Show the translation on the listener's half",
                     checked = settings.showTranslatedText,
                 ) { checked -> onUpdate { it.copy(showTranslatedText = checked) } }
+
+                if (!isAussie) {
+                    SwitchRow(
+                        title = "Testing: back-translation on 日本語 side",
+                        description = "For checking translation quality: also shows on the Japanese half what its Japanese text means back in ${primary.nativeName}. Adds one extra Fast Mistral request per ${primary.nativeName} line.",
+                        checked = settings.testingBackTranslation,
+                    ) { checked -> onUpdate { it.copy(testingBackTranslation = checked) } }
+                }
             }
         }
 

@@ -188,7 +188,7 @@ class MistralClient(private val keyStore: ApiKeyStore) {
             .put("model", model)
             .put("messages", messages)
             .put("temperature", 0.0)
-            .put("max_tokens", 2048)
+            .put("max_tokens", if (settings.translationMode == TranslationMode.NATURAL) 2048 else 300)
             .put("stream", false)
 
         val body = payload.toString().toRequestBody(JSON_MEDIA_TYPE)

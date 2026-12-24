@@ -8,11 +8,13 @@ import org.junit.Test
 
 class AppSettingsTest {
     @Test
-    fun defaultsPrioritiseAccuracy() {
+    fun defaultsPrioritiseAccuracyAndSpeed() {
         val settings = AppSettings()
-        assertEquals(TranslationMode.NATURAL, settings.translationMode)
+        assertEquals(TranslationMode.FAST, settings.translationMode)
         assertFalse(settings.echoCancellation)
         assertFalse(settings.noiseSuppression)
+        assertFalse(settings.testingBackTranslation)
+        assertEquals(400, settings.silenceDurationMs)
         assertEquals(Language.ENGLISH, settings.primaryLanguage)
         assertEquals(Language.JAPANESE, settings.companionLanguage)
     }
