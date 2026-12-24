@@ -3,6 +3,18 @@
 All notable changes to JapApp are recorded here, newest first.
 A local Git repository is prepared for GitHub publication; rollback is by restoring the previous source/APK state or the prior release APK (see each entry).
 
+## 2026-12-24 — Only tapped side shows listening while speaking (v2.1)
+
+- **Task:** When a tap-to-speak bubble is pressed, show the live listening waveform/status only on the tapped side and show the thinking indicator on the other half while that utterance is captured; auto language detection still decides the actual language. Bump to v2.1 (versionCode 12).
+- **Reason:** User feedback: tapping the Japanese bubble to speak still showed the Dutch side's listening icon too (both halves showed listening while STT language was unknown).
+- **Environment:** Local workspace, GitHub `Mattbatt84/JapApp`, wireless phone CPH1951 (Android 11).
+- **Files modified:** `JapAppViewModel.kt` (`handleSpeechStart` captures the tapped bubble as UI hint without forcing STT; sets `activeSpeaker` and primary/companion statuses so only the tapped side shows LISTENING and the other shows PROCESSING; auto-detect result still overrides when STT returns), `app/build.gradle.kts` (`versionCode 12`, `versionName 2.1`), `ui/AboutDialog.kt` (Version 2.1), `README.md`, `CHANGELOG.md`, `AGENTS.md`, root `JapApp.apk`.
+- **Functionality changed:** Tapping a side shows listening only on that side during capture; the other side shows thinking. Untapped auto-start still shows listening on both until the language is known. Wrong-language forcing remains fixed from v2.0 (tap hint ignored for auto Japanese pairs).
+- **Configuration/database changes:** None.
+- **Tests/validation:** `testDebugUnitTest` passed; release v2.1 built and installed on CPH1951 Android 11. Not yet verified: visual tap-to-speak check with real speech after install.
+- **Outstanding/limitations:** None specific to this change; auto-start without tapping still shows both sides listening briefly before language detection.
+- **Rollback:** Revert the `handleSpeechStart` UI-hint block, restore versionCode 11/versionName 2.0 and previous root `JapApp.apk`.
+
 ## 2026-12-24 — Fix tap-to-speak forcing wrong language in Japanese pairs (v2.0)
 
 - **Task:** Stop tap-to-speak bubbles from pinning the STT language for auto-detected Japanese pairs (English ↔ 日本語, Nederlands ↔ 日本語). When auto language detection is on and the rotated side is Japanese, bubble taps now interrupt playback/arm the listening UI but the recogniser auto-detects the actual speaker (Japanese or English/Dutch) instead of forcing the tapped language. Bump to v2.0 (versionCode 11).

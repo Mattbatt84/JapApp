@@ -762,6 +762,9 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         currentUtteranceId = id
         val armed = effectiveArmedLanguage()
         currentUtteranceForcedLanguage = armed
+        // Remember which bubble the user tapped for the listening indicator, even when STT
+        // auto-detects the language instead of being pinned to that language.
+        val uiHint = armedLanguage
         val handle = obtainHandleForSpeech()
         if (handle != null) {
             handle.utteranceId = id
@@ -771,16 +774,28 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         }
         clearArmedState()
         _conversation.update { s ->
-            if (!s.active || s.paused) s else s.copy(
-                recordingSpeech = true,
-                activeSpeaker = null,
-                armedSpeaker = null,
-                interimEnglish = "",
-                interimJapanese = "",
-                statusEnglish = ConversationStatus.LISTENING,
-                statusJapanese = ConversationStatus.LISTENING,
-                errorMessage = null,
-            )
+            if (!s.active || s.paused) s else {
+                val primaryTapped = uiHint != null && uiHint == s.primaryLanguage
+                val companionTapped = uiHint != null && uiHint != s.primaryLanguage
+                s.copy(
+                    recordingSpeech = true,
+                    activeSpeaker = uiHint,
+                    armedSpeaker = null,
+                    interimEnglish = "",
+                    interimJapanese = "",
+                    statusEnglish = when {
+                        uiHint == null -> ConversationStatus.LISTENING
+                        primaryTapped -> ConversationStatus.LISTENING
+                        else -> ConversationStatus.PROCESSING
+                    },
+                    statusJapanese = when {
+                        uiHint == null -> ConversationStatus.LISTENING
+                        companionTapped -> ConversationStatus.LISTENING
+                        else -> ConversationStatus.PROCESSING
+                    },
+                    errorMessage = null,
+                )
+            }
         }
     }
 
