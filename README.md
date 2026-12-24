@@ -2,7 +2,7 @@
 
 **One phone, two languages, zero awkward pointing at menus.**
 
-**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v2.2, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
+**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v2.3, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
 
 JapApp turns an Android phone into a two-way interpreter you can drop on a table or bar between two people: **English or Nederlands ↔ 日本語** (plus **Aussie mode** for broad, colourful Australian English and a laugh). One half of the screen faces each person — the top half is flipped upside down so whoever is sitting across from you can read their side right-way-up. Talk normally. JapApp works out who is speaking, turns it into text, translates it, and says it back out loud in the other language, automatically.
 
@@ -35,7 +35,7 @@ For Dutch friends in the group, swap the upright side from **English** to **Nede
 - Dutch goes in: “Waar is het toilet?” → direct Japanese out: “トイレはどこですか？” — displayed on the top half and spoken in the Japanese voice.
 - Japanese goes in → direct Dutch out on the bottom half, spoken by **Lotte** (Mistral's working Dutch preset) or the phone's own `nl-NL` device voice.
 - **Want a male Dutch voice?** Mistral's listed Willem (`voice_3160`) and Wouter Flemish (`voice_3157`) presets are rejected by the TTS API and just fall back to Lotte, so they've been removed from the picker. Use Mistral **voice cloning** to create a male Dutch voice from a short recording, then paste the cloned voice ID into **Settings → Audio → Custom Dutch voice ID**. It overrides Lotte and is used for Dutch speech (if the ID is wrong you'll see the error rather than a surprise female voice).
-- Dutch speech recognition uses Mistral's file transcription endpoint (which officially supports 54 languages including Dutch); English ↔ 日本語 and English ↔ Aussie keep the live realtime stream.
+- All speech recognition now uses Mistral's file transcription endpoint (54 languages, including Dutch and Japanese) for accuracy; the old realtime stream is bypassed.
 - The Dutch half gets its own flag, orange/brown colours, Dutch statuses (“Spreek gewoon”, “Luisteren…”, “Denken…”, “Vertalen…”, “Spreken…”, “Gepauzeerd”) and a “Tik om te praten” tap bubble.
 - Translation is a single direct Mistral request between Dutch and Japanese; there's no English bridge. Fast/Natural modes, Japanese polite/casual style, and the cost meter all work the same.
 - The home screen has two little selectors: **English / Nederlands** for the upright side, and **日本語 / Aussie** for the rotated side. Any combination works (English ↔ 日本語, Nederlands ↔ 日本語, English ↔ Aussie, Nederlands ↔ Aussie).
@@ -56,14 +56,15 @@ Aussie and plain English use the same speech recogniser, so auto-detection can't
 - **Two-language conversation screen** — split 50/50, top half rotated for the person opposite, big readable text, speaker flags, clear status messages for listening, thinking, translating, speaking, paused and reconnecting.
 - **Selectable languages on both sides** — English or Nederlands on the upright half, 日本語 or Aussie on the rotated half. Each language has its own flag, colours, statuses, tap bubble, translation style and voice; Nederlands ↔ 日本語 is translated directly.
 - **Automatic language detection** — English, Nederlands and Japanese are picked up on the fly (the selected pair is shortlisted for recognition). Tap-to-speak bubbles force a language whenever you want to be sure, including the Aussie side when both halves use English.
-- **Live transcription** — words appear while you speak using Mistral's realtime speech recognition, with a file-based fallback if the live stream drops.
-- **Natural translation** — choose **Fast** for quick replies or **Natural** for a bit more context, and pick polite or casual Japanese to suit who you're talking to.
+- **Accurate transcription** — every pair now uses Mistral's file transcription endpoint (54 languages, including Japanese and Dutch) after the sentence ends, prioritising accuracy over instant streaming. It adds a second or two of latency but stops common-phrase mis-hearings.
+- **Accurate translation** — **Natural** is now the default, using Mistral Large with recent context and a strict "translate exactly this transcript, never substitute a common phrase" instruction; **Fast** (Mistral Small) is still selectable. Polite or casual Japanese is available too.
+- **Cleaner microphone by default** — uses Android's raw `VOICE_RECOGNITION` source with echo/noise processing off by default, longer 500 ms pre-roll and a lower VAD threshold so far-field Japanese/Dutch sentences aren't clipped; the old echo/noise switches remain in Settings if you need them.
 - **Real voice playback** — translated phrases are spoken automatically with a choice of English and Japanese voices, adjustable speed and volume. If Mistral speech is unavailable, the phone's built-in voice takes over.
 - **Conversation history** — replay or copy any earlier line from the session, or clear it when you're done. History is temporary and lives only for that conversation.
 - **Tap-to-speak bubbles** — a clear, tappable mic bubble on each half that interrupts playback, listens straight away, and pins the language for that sentence.
 - **Cost tracking** — see what the current chat has cost, what the last chat cost, and today's running total. Figures are worked out from the actual usage Mistral reports at current list prices, and the daily total is saved on the device.
 - **No typing needed for setup** — add your Mistral API key by pasting it, typing it, **scanning the key text with the camera** (on-device OCR), or **scanning a QR code with a live in-app viewfinder** (point the camera at the QR, it grabs it automatically). If a phone already has the key saved, Settings → **Show QR** displays it as a QR so another phone can scan it instead of typing it again.
-- **Tune it to the room** — mic sensitivity, noise suppression, echo cancellation, silence wait time, voices, speeds, volume, text size, dark/light theme, screen brightness, keep-screen-awake, swap which language gets the rotated half, and history visibility.
+- **Tune it to the room** — mic sensitivity, optional noise suppression / echo cancellation (both off by default for accuracy), silence wait time, voices, speeds, volume, text size, dark/light theme, screen brightness, keep-screen-awake, swap which language gets the rotated half, and history visibility.
 - **Connection and diagnostics at a glance** — internet and translation-service status on the home screen, plus latency figures, token/audio usage, provider info, error messages, a 3-second microphone test, and English/Japanese voice tests.
 - **Works offline-ish where it can** — the API key is stored encrypted on the phone, device text-to-speech is a built-in fallback, and OCR runs on-device. The actual speech recognition and translation use Mistral, so you do need a connection for a conversation.
 

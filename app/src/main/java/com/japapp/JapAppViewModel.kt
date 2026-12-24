@@ -698,7 +698,7 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         audioCapture.start(
             scope = viewModelScope,
             settingsProvider = { settingsRepository.settings.value },
-            ignoreInitialMs = 180L,
+            ignoreInitialMs = 60L,
             listener = audioListener,
         )
         _conversation.update { it.copy(listening = true) }
@@ -899,9 +899,12 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         return handle
     }
 
-    /** Dutch speech recognition uses the file endpoint (officially supports nl); realtime does not. */
-    private fun usesRealtimeStt(settings: AppSettings): Boolean {
-        return settings.primaryLanguage != Language.DUTCH && settings.companionLanguage != Language.DUTCH
+    /**
+     * Accuracy-first: every pair uses Mistral's file transcription endpoint (54 languages, including
+     * Dutch and Japanese) rather than the faster but less accurate realtime stream.
+     */
+    private fun usesRealtimeStt(@Suppress("UNUSED_PARAMETER") settings: AppSettings): Boolean {
+        return false
     }
 
     private fun effectiveArmedLanguage(): Language? {

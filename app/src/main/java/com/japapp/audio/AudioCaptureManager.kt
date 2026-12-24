@@ -83,7 +83,12 @@ class AudioCaptureManager(private val context: Context) {
 
         val initialSettings = settingsProvider()
         val useVoiceProcessing = initialSettings.echoCancellation || initialSettings.noiseSuppression
-        val source = if (useVoiceProcessing) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.MIC
+        // VOICE_RECOGNITION avoids OEM voice-call processing that was mangling far-field speech.
+        val source = if (useVoiceProcessing) {
+            MediaRecorder.AudioSource.VOICE_COMMUNICATION
+        } else {
+            MediaRecorder.AudioSource.VOICE_RECOGNITION
+        }
 
         var record: AudioRecord? = null
         var aec: AcousticEchoCanceler? = null
@@ -141,7 +146,7 @@ class AudioCaptureManager(private val context: Context) {
             val readBuffer = ShortArray(frameSamples)
 
             val preRoll = ArrayDeque<ByteArray>()
-            val preRollMaxFrames = 15 // 300 ms
+            val preRollMaxFrames = 25 // 500 ms
             var inSpeech = false
             var onsetFrames = 0
             var silenceMs = 0
@@ -179,7 +184,7 @@ class AudioCaptureManager(private val context: Context) {
                         listener.onLevel(displayLevel)
                     }
 
-                    val baseThreshold = (0.032f - 0.024f * sensitivity).coerceAtLeast(0.007f)
+                    val baseThreshold = (0.026f - 0.020f * sensitivity).coerceAtLeast(0.006f)
                     val effectiveThreshold = max(baseThreshold, noiseFloor * 2.2f)
                     val frameBytes = PcmUtils.shortsToLittleEndianBytes(readBuffer, read)
                     val frameMs = 20L

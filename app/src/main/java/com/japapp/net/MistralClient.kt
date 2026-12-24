@@ -187,7 +187,7 @@ class MistralClient(private val keyStore: ApiKeyStore) {
         val payload = JSONObject()
             .put("model", model)
             .put("messages", messages)
-            .put("temperature", if (settings.translationMode == TranslationMode.NATURAL) 0.25 else 0.15)
+            .put("temperature", 0.0)
             .put("max_tokens", 512)
             .put("stream", false)
 
@@ -289,7 +289,8 @@ class MistralClient(private val keyStore: ApiKeyStore) {
                 }
             }
         }
-        sb.append("Translate meaning and intent, not word for word. Preserve names, prices and numbers accurately. ")
+        sb.append("Translate ONLY the exact user transcript provided. Never replace it with a different common phrase, guess missing words, or invent details. Keep places, objects, names, prices and numbers exactly as spoken (for example, an airport must stay an airport, never a bathroom). ")
+        sb.append("You may reorder words for natural grammar in the target language, but never change the meaning. ")
         sb.append("Output ONLY the translation. Do not add quotes, romaji, notes, explanations or speaker labels.")
         if (settings.translationMode == TranslationMode.NATURAL && recentTurns.isNotEmpty()) {
             sb.append("\nRecent conversation context (oldest first):\n")

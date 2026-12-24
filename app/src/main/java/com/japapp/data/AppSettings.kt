@@ -13,15 +13,18 @@ enum class ThemeMode { DARK, LIGHT }
 data class AppSettings(
     // Speech recognition
     val micSensitivity: Float = 0.6f,
-    val noiseSuppression: Boolean = true,
-    val echoCancellation: Boolean = true,
+    // Default to raw VOICE_RECOGNITION audio: heavy OEM echo/noise processing was mangling
+    // far-field speech. Users can still opt in from Settings.
+    val noiseSuppression: Boolean = false,
+    val echoCancellation: Boolean = false,
     val silenceDurationMs: Int = 800,
     val autoLanguageDetection: Boolean = true,
 
     // Translation
     val primaryLanguage: Language = Language.ENGLISH,
     val companionLanguage: Language = Language.JAPANESE,
-    val translationMode: TranslationMode = TranslationMode.FAST,
+    // Accuracy-first default: Natural uses Mistral Large + recent context.
+    val translationMode: TranslationMode = TranslationMode.NATURAL,
     val japaneseStyle: JapaneseStyle = JapaneseStyle.POLITE,
     val autoSpeakTranslations: Boolean = true,
     val showOriginalTranscription: Boolean = true,
@@ -162,14 +165,14 @@ class SettingsRepository(context: Context) {
     companion object {
         private const val PREFS_NAME = "japapp_settings"
         private const val KEY_MIC_SENSITIVITY = "mic_sensitivity"
-        private const val KEY_NOISE_SUPPRESSION = "noise_suppression"
-        private const val KEY_ECHO_CANCELLATION = "echo_cancellation"
+        // v2 keys deliberately start from the accuracy-first defaults (raw mic, Natural translation).
+        private const val KEY_NOISE_SUPPRESSION = "noise_suppression_v2"
+        private const val KEY_ECHO_CANCELLATION = "echo_cancellation_v2"
         private const val KEY_SILENCE_DURATION = "silence_duration_ms"
         private const val KEY_AUTO_LANGUAGE = "auto_language_detection"
         private const val KEY_PRIMARY_LANGUAGE = "primary_language"
-        // (companion language and other settings persisted below)
         private const val KEY_COMPANION_LANGUAGE = "companion_language"
-        private const val KEY_TRANSLATION_MODE = "translation_mode"
+        private const val KEY_TRANSLATION_MODE = "translation_mode_v2"
         private const val KEY_JAPANESE_STYLE = "japanese_style"
         private const val KEY_AUTO_SPEAK = "auto_speak"
         private const val KEY_SHOW_ORIGINAL = "show_original"
@@ -183,6 +186,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_DUTCH_SPEED = "dutch_speed"
         private const val KEY_JAPANESE_SPEED = "japanese_speed"
         private const val KEY_AUSSIE_SPEED = "aussie_speed"
+
         private const val KEY_VOLUME = "playback_volume"
         private const val KEY_TEXT_SCALE = "text_scale"
         private const val KEY_THEME_MODE = "theme_mode"
