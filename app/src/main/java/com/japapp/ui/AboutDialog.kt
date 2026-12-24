@@ -79,7 +79,7 @@ fun AboutDialog(onDismiss: () -> Unit) {
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "Version 1.6 · Personal build · Mistral-powered transcription, translation and speech.",
+                    text = "Version 1.8 · Personal build · Mistral-powered transcription, translation and speech.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
                     lineHeight = 17.sp,

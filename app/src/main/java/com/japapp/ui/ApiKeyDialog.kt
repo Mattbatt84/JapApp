@@ -57,11 +57,8 @@ import androidx.core.content.FileProvider
 import com.japapp.model.KeyValidationState
 import com.japapp.net.ApiKeyParser
 import com.japapp.ocr.ApiKeyOcr
-import com.japapp.qr.ApiKeyQr
 import kotlinx.coroutines.launch
 import java.io.File
-
-private enum class KeyScanMode { OCR, QR }
 
 @Composable
 fun ApiKeyDialog(
@@ -79,7 +76,7 @@ fun ApiKeyDialog(
     var scanMessage by remember { mutableStateOf<String?>(null) }
     var pendingFile by remember { mutableStateOf<File?>(null) }
     var pendingUri by remember { mutableStateOf<Uri?>(null) }
-    var pendingMode by remember { mutableStateOf(KeyScanMode.OCR) }
+    var showQrScanner by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
@@ -89,45 +86,30 @@ fun ApiKeyDialog(
     ) { success ->
         val uri = pendingUri
         val file = pendingFile
-        val mode = pendingMode
         pendingUri = null
         pendingFile = null
         if (success && uri != null) {
             scanBusy = true
-            scanMessage = if (mode == KeyScanMode.QR) "Looking for a QR code..." else "Reading text from photo..."
+            scanMessage = "Reading text from photo..."
             scope.launch {
-                if (mode == KeyScanMode.QR) {
-                    val qr = runCatching { ApiKeyQr.decodeFromImage(context, uri) }.getOrNull()
-                    scanBusy = false
-                    runCatching { file?.delete() }
-                    val key = qr?.extractedKey?.take(200)
-                    if (!key.isNullOrBlank()) {
-                        keyInput = key
+                val outcome = runCatching { ApiKeyOcr.scan(context, uri) }
+                scanBusy = false
+                runCatching { file?.delete() }
+                outcome.onSuccess { scan ->
+                    val extracted = scan.extractedKey
+                    if (!extracted.isNullOrBlank()) {
+                        keyInput = extracted
                         onClearValidation()
-                        scanMessage = "QR key detected (${key.length} characters). Review it, then tap Verify & save."
+                        scanMessage = "Key detected (${extracted.length} characters). The full key wraps across lines below — review it, then tap Verify & save."
+                    } else if (scan.rawText.isNotBlank()) {
+                        keyInput = scan.rawText.replace(Regex("\\s+"), "").take(200)
+                        onClearValidation()
+                        scanMessage = "No key pattern found; photo text was placed in the field (${keyInput.length} characters). Edit it, then Verify & save."
                     } else {
-                        scanMessage = "No QR code found. Hold both screens steady, fill more of the photo with the QR, then try again or use Paste."
+                        scanMessage = "No text found. Try a brighter, closer photo of the key."
                     }
-                } else {
-                    val outcome = runCatching { ApiKeyOcr.scan(context, uri) }
-                    scanBusy = false
-                    runCatching { file?.delete() }
-                    outcome.onSuccess { scan ->
-                        val extracted = scan.extractedKey
-                        if (!extracted.isNullOrBlank()) {
-                            keyInput = extracted
-                            onClearValidation()
-                            scanMessage = "Key detected (${extracted.length} characters). The full key wraps across lines below — review it, then tap Verify & save."
-                        } else if (scan.rawText.isNotBlank()) {
-                            keyInput = scan.rawText.replace(Regex("\\s+"), "").take(200)
-                            onClearValidation()
-                            scanMessage = "No key pattern found; photo text was placed in the field (${keyInput.length} characters). Edit it, then Verify & save."
-                        } else {
-                            scanMessage = "No text found. Try a brighter, closer photo of the key."
-                        }
-                    }.onFailure { error ->
-                        scanMessage = "Could not read the photo: ${error.message ?: "OCR failed"}"
-                    }
+                }.onFailure { error ->
+                    scanMessage = "Could not read the photo: ${error.message ?: "OCR failed"}"
                 }
             }
         } else {
@@ -136,14 +118,13 @@ fun ApiKeyDialog(
         }
     }
 
-    fun launchScan(mode: KeyScanMode) {
+    fun launchScan() {
         try {
             val dir = File(context.cacheDir, "ocr").apply { mkdirs() }
             val file = File.createTempFile("api_key_", ".jpg", dir)
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
             pendingFile = file
             pendingUri = uri
-            pendingMode = mode
             scanMessage = null
             takePicture.launch(uri)
         } catch (e: ActivityNotFoundException) {
@@ -181,7 +162,7 @@ fun ApiKeyDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    text = "The key is verified with Mistral and then stored encrypted on this device. Paste it, scan the key text or a QR code with the camera, or type it.",
+                    text = "The key is verified with Mistral and then stored encrypted on this device. Paste it, scan the key text with the camera, scan a QR code with the live scanner, or type it.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp,
                     lineHeight = 18.sp,
@@ -236,7 +217,7 @@ fun ApiKeyDialog(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     OutlinedButton(
-                        onClick = { launchScan(KeyScanMode.OCR) },
+                        onClick = { launchScan() },
                         enabled = !busy,
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
@@ -246,7 +227,7 @@ fun ApiKeyDialog(
                         Text("Scan key", fontSize = 11.5.sp, maxLines = 1)
                     }
                     OutlinedButton(
-                        onClick = { launchScan(KeyScanMode.QR) },
+                        onClick = { showQrScanner = true },
                         enabled = !busy,
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
@@ -351,4 +332,22 @@ fun ApiKeyDialog(
             }
         },
     )
+
+    if (showQrScanner) {
+        QrScannerDialog(
+            onDismiss = { showQrScanner = false },
+            onScanned = { raw ->
+                val extracted = ApiKeyParser.extractKey(raw) ?: raw.replace(Regex("\\s+"), "")
+                val key = extracted.take(200)
+                if (key.isNotBlank()) {
+                    keyInput = key
+                    onClearValidation()
+                    scanMessage = "QR key detected (${key.length} characters). Review it, then tap Verify & save."
+                } else {
+                    scanMessage = "That QR code didn't contain a usable key."
+                }
+                showQrScanner = false
+            },
+        )
+    }
 }

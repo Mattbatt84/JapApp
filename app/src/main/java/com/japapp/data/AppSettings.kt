@@ -97,7 +97,10 @@ class SettingsRepository(context: Context) {
             showOriginalTranscription = prefs.getBoolean(KEY_SHOW_ORIGINAL, defaults.showOriginalTranscription),
             showTranslatedText = prefs.getBoolean(KEY_SHOW_TRANSLATED, defaults.showTranslatedText),
             englishVoiceId = prefs.getString(KEY_ENGLISH_VOICE, defaults.englishVoiceId) ?: defaults.englishVoiceId,
-            dutchVoiceId = prefs.getString(KEY_DUTCH_VOICE, defaults.dutchVoiceId) ?: defaults.dutchVoiceId,
+            // Migrate the old default Willem preset (which failed TTS) to the working Lotte preset.
+            dutchVoiceId = (prefs.getString(KEY_DUTCH_VOICE, defaults.dutchVoiceId) ?: defaults.dutchVoiceId).let {
+                if (it == "voice_3160") defaults.dutchVoiceId else it
+            },
             japaneseVoiceId = prefs.getString(KEY_JAPANESE_VOICE, defaults.japaneseVoiceId) ?: defaults.japaneseVoiceId,
             aussieVoiceId = prefs.getString(KEY_AUSSIE_VOICE, defaults.aussieVoiceId) ?: defaults.aussieVoiceId,
             englishSpeed = prefs.getFloat(KEY_ENGLISH_SPEED, defaults.englishSpeed),

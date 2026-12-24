@@ -11,6 +11,7 @@ import android.speech.tts.UtteranceProgressListener
 import com.japapp.data.AppSettings
 import com.japapp.model.Language
 import com.japapp.net.MistralClient
+import com.japapp.net.MistralException
 import com.japapp.net.MistralVoices
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -70,24 +71,33 @@ class TtsService(
         var mistralError: String? = null
 
         if (client.hasApiKey() && voiceId != MistralVoices.SYSTEM_VOICE_ID) {
-            var beforeCalled = false
-            try {
-                val synth = client.synthesizeSpeech(text, language, voiceId)
-                onBeforePlayback()
-                beforeCalled = true
-                val played = playAudioBytes(synth.bytes, speed, volume, onPlaybackStart)
-                return@withLock PlaybackOutcome(
-                    provider = synth.provider,
-                    synthMs = synth.requestMs,
-                    played = played,
-                    error = if (played) null else "Audio playback failed",
-                )
-            } catch (ce: CancellationException) {
-                throw ce
-            } catch (e: Exception) {
-                mistralError = e.message ?: "Mistral TTS unavailable"
-            } finally {
-                if (beforeCalled) runCatching { onAfterPlayback() }
+            val candidateVoices = buildList {
+                add(voiceId)
+                addAll(MistralVoices.fallbackVoiceIds(language, voiceId).take(2))
+            }
+            for (candidateVoiceId in candidateVoices) {
+                var beforeCalled = false
+                try {
+                    val synth = client.synthesizeSpeech(text, language, candidateVoiceId)
+                    onBeforePlayback()
+                    beforeCalled = true
+                    val played = playAudioBytes(synth.bytes, speed, volume, onPlaybackStart)
+                    return@withLock PlaybackOutcome(
+                        provider = synth.provider,
+                        synthMs = synth.requestMs,
+                        played = played,
+                        error = if (played) null else "Audio playback failed",
+                    )
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (e: Exception) {
+                    mistralError = e.message ?: "Mistral TTS unavailable"
+                    val status = (e as? MistralException)?.statusCode
+                    if (status == 401 || status == 403) break
+                    // Try the next Mistral voice preset for this language before device TTS fallback.
+                } finally {
+                    if (beforeCalled) runCatching { onAfterPlayback() }
+                }
             }
         }
 

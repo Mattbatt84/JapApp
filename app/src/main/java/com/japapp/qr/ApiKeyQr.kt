@@ -11,6 +11,7 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
 import com.google.zxing.MultiFormatReader
+import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeWriter
@@ -40,6 +41,27 @@ object ApiKeyQr {
             }
             Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).apply {
                 setPixels(pixels, 0, width, 0, 0, width, height)
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** Decodes a QR code from a contiguous 8-bit luminance (Y) plane, e.g. CameraX ImageAnalysis. */
+    fun decodeYPlane(yData: ByteArray, width: Int, height: Int): String? {
+        if (width <= 0 || height <= 0 || yData.size < width * height) return null
+        return try {
+            val source = PlanarYUVLuminanceSource(yData, width, height, 0, 0, width, height, false)
+            val binary = BinaryBitmap(HybridBinarizer(source))
+            val hints = EnumMap<DecodeHintType, Any>(DecodeHintType::class.java).apply {
+                put(DecodeHintType.TRY_HARDER, true)
+                put(DecodeHintType.POSSIBLE_FORMATS, listOf(BarcodeFormat.QR_CODE))
+            }
+            val reader = MultiFormatReader().apply { setHints(hints) }
+            try {
+                reader.decodeWithState(binary).text?.trim()?.takeIf { it.isNotBlank() }
+            } finally {
+                reader.reset()
             }
         } catch (e: Exception) {
             null

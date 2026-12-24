@@ -73,5 +73,8 @@ class LanguagePairTest {
         assertTrue(MistralVoices.labelFor(MistralVoices.DEFAULT_AUSSIE_VOICE_ID, Language.AUSSIE).isNotBlank())
         assertTrue(MistralVoices.optionsFor(Language.DUTCH).any { it.id == MistralVoices.DEFAULT_DUTCH_VOICE_ID })
         assertTrue(MistralVoices.labelFor(MistralVoices.DEFAULT_DUTCH_VOICE_ID, Language.DUTCH).contains("Dutch"))
+        assertEquals("voice_3145", MistralVoices.DEFAULT_DUTCH_VOICE_ID)
+        assertTrue(MistralVoices.fallbackVoiceIds(Language.DUTCH, "voice_3145").contains("voice_3160"))
+        assertTrue(MistralVoices.fallbackVoiceIds(Language.DUTCH, "voice_3145").contains("voice_3157"))
     }
 }

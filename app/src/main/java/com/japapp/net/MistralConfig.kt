@@ -31,7 +31,7 @@ object MistralVoices {
     const val SYSTEM_VOICE_ID = "system"
 
     const val DEFAULT_ENGLISH_VOICE_ID = "voice_1788"
-    const val DEFAULT_DUTCH_VOICE_ID = "voice_3160"
+    const val DEFAULT_DUTCH_VOICE_ID = "voice_3145"
     const val DEFAULT_JAPANESE_VOICE_ID = "voice_3133"
     const val DEFAULT_AUSSIE_VOICE_ID = "voice_3149"
 
@@ -51,8 +51,8 @@ object MistralVoices {
     )
 
     val dutchVoices = listOf(
-        VoiceOption("voice_3160", "Willem · Dutch male", com.japapp.model.Language.DUTCH),
         VoiceOption("voice_3145", "Lotte · Dutch female", com.japapp.model.Language.DUTCH),
+        VoiceOption("voice_3160", "Willem · Dutch male", com.japapp.model.Language.DUTCH),
         VoiceOption("voice_3157", "Wouter · Flemish male", com.japapp.model.Language.DUTCH),
         VoiceOption(SYSTEM_VOICE_ID, "Device voice (Nederlands)", com.japapp.model.Language.DUTCH),
     )
@@ -73,5 +73,12 @@ object MistralVoices {
 
     fun labelFor(voiceId: String, language: com.japapp.model.Language): String {
         return optionsFor(language).firstOrNull { it.id == voiceId }?.label ?: voiceId
+    }
+
+    /** Other Mistral preset voices for the language, used if the selected voice is rejected. */
+    fun fallbackVoiceIds(language: com.japapp.model.Language, selectedVoiceId: String): List<String> {
+        return optionsFor(language)
+            .filter { it.id != SYSTEM_VOICE_ID && it.id != selectedVoiceId }
+            .map { it.id }
     }
 }

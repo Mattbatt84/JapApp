@@ -33,4 +33,19 @@ class ApiKeyQrCodecTest {
         assertEquals(content, decoded)
         assertEquals(content, ApiKeyParser.extractKey(decoded))
     }
+
+    @Test
+    fun yPlaneDecodeRoundTrip() {
+        val content = "mstrl_TestQRCode1234567890abcdef"
+        val matrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 200, 200)
+        val width = matrix.width
+        val height = matrix.height
+        val yPlane = ByteArray(width * height)
+        for (y in 0 until height) {
+            for (x in 0 until width) {
+                yPlane[y * width + x] = if (matrix.get(x, y)) 0 else 255.toByte()
+            }
+        }
+        assertEquals(content, ApiKeyQr.decodeYPlane(yPlane, width, height))
+    }
 }

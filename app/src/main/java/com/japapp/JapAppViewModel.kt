@@ -143,6 +143,9 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
     @Volatile
     private var armedLanguage: Language? = null
 
+    @Volatile
+    private var currentUtteranceForcedLanguage: Language? = null
+
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
             handleNetworkMaybeChanged()
@@ -756,12 +759,16 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         if (!state.active || state.paused) return
         val id = ++utteranceCounter
         currentUtteranceId = id
+        val armed = armedLanguage
+        currentUtteranceForcedLanguage = armed
         val handle = obtainHandleForSpeech()
-        handle.utteranceId = id
-        handle.deferred = CompletableDeferred()
-        synchronized(handle.interim) { handle.interim.setLength(0) }
+        if (handle != null) {
+            handle.utteranceId = id
+            handle.deferred = CompletableDeferred()
+            synchronized(handle.interim) { handle.interim.setLength(0) }
+            handle.session?.appendPcm(preRoll)
+        }
         clearArmedState()
-        handle.session?.appendPcm(preRoll)
         _conversation.update { s ->
             if (!s.active || s.paused) s else s.copy(
                 recordingSpeech = true,
@@ -807,8 +814,9 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
             durationMs = durationMs,
             endedAtNanos = endedAtNanos,
             deferred = deferred,
-            forcedLanguage = handle?.forcedLanguage,
+            forcedLanguage = handle?.forcedLanguage ?: currentUtteranceForcedLanguage,
         )
+        currentUtteranceForcedLanguage = null
         if (!utteranceQueue.trySend(item).isSuccess) {
             // No active pipeline (ended while audio was finishing); ignore.
         }
@@ -875,10 +883,16 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         return handle
     }
 
+    /** Dutch speech recognition uses the file endpoint (officially supports nl); realtime does not. */
+    private fun usesRealtimeStt(settings: AppSettings): Boolean {
+        return settings.primaryLanguage != Language.DUTCH && settings.companionLanguage != Language.DUTCH
+    }
+
     @Synchronized
     private fun prewarmRealtime() {
         val state = _conversation.value
         if (!state.active || state.paused) return
+        if (!usesRealtimeStt(settingsRepository.settings.value)) return
         if (!apiKeyStore.hasKey()) return
         if (!networkAvailableFlow.value) return
         if (_connection.value.serviceStatus == ServiceStatus.INVALID_KEY) return
@@ -887,7 +901,11 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     @Synchronized
-    private fun obtainHandleForSpeech(): RealtimeHandle {
+    private fun obtainHandleForSpeech(): RealtimeHandle? {
+        if (!usesRealtimeStt(settingsRepository.settings.value)) {
+            cancelPrefetchedHandle()
+            return null
+        }
         val prefetched = prefetchedHandle
         prefetchedHandle = null
         val desiredForced = armedLanguage

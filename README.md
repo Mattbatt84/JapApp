@@ -2,7 +2,7 @@
 
 **One phone, two languages, zero awkward pointing at menus.**
 
-**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v1.6, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
+**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v1.8, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
 
 JapApp turns an Android phone into a two-way interpreter you can drop on a table or bar between two people: **English or Nederlands ↔ 日本語** (plus **Aussie mode** for broad, colourful Australian English and a laugh). One half of the screen faces each person — the top half is flipped upside down so whoever is sitting across from you can read their side right-way-up. Talk normally. JapApp works out who is speaking, turns it into text, translates it, and says it back out loud in the other language, automatically.
 
@@ -33,7 +33,8 @@ No button mashing between sentences. No typing. Just talk.
 For Dutch friends in the group, swap the upright side from **English** to **Nederlands** using the second selector on the home screen. Pick **日本語** on the rotated side and you've got a direct **Nederlands ↔ 日本語** interpreter — no English stopover in the middle:
 
 - Dutch goes in: “Waar is het toilet?” → direct Japanese out: “トイレはどこですか？” — displayed on the top half and spoken in the Japanese voice.
-- Japanese goes in → direct Dutch out on the bottom half, spoken in a Dutch voice (Willem, Lotte or Wouter Flemish, or the phone's own `nl-NL` voice).
+- Japanese goes in → direct Dutch out on the bottom half, spoken in a Dutch voice (Lotte by default, or Willem / Wouter Flemish / the phone's own `nl-NL` voice). If a Mistral voice is rejected, the app tries the other Mistral Dutch voices before ever falling back to the robotic device voice.
+- Dutch speech recognition uses Mistral's file transcription endpoint (which officially supports 54 languages including Dutch); English ↔ 日本語 and English ↔ Aussie keep the live realtime stream.
 - The Dutch half gets its own flag, orange/brown colours, Dutch statuses (“Spreek gewoon”, “Luisteren…”, “Denken…”, “Vertalen…”, “Spreken…”, “Gepauzeerd”) and a “Tik om te praten” tap bubble.
 - Translation is a single direct Mistral request between Dutch and Japanese; there's no English bridge. Fast/Natural modes, Japanese polite/casual style, and the cost meter all work the same.
 - The home screen has two little selectors: **English / Nederlands** for the upright side, and **日本語 / Aussie** for the rotated side. Any combination works (English ↔ 日本語, Nederlands ↔ 日本語, English ↔ Aussie, Nederlands ↔ Aussie).
@@ -60,7 +61,7 @@ Aussie and plain English use the same speech recogniser, so auto-detection can't
 - **Conversation history** — replay or copy any earlier line from the session, or clear it when you're done. History is temporary and lives only for that conversation.
 - **Tap-to-speak bubbles** — a clear, tappable mic bubble on each half that interrupts playback, listens straight away, and pins the language for that sentence.
 - **Cost tracking** — see what the current chat has cost, what the last chat cost, and today's running total. Figures are worked out from the actual usage Mistral reports at current list prices, and the daily total is saved on the device.
-- **No typing needed for setup** — add your Mistral API key by pasting it, typing it, **scanning the key text with the camera** (on-device OCR), or **scanning a QR code**. If a phone already has the key saved, Settings → **Show QR** displays it as a QR so another phone can scan it instead of typing it again.
+- **No typing needed for setup** — add your Mistral API key by pasting it, typing it, **scanning the key text with the camera** (on-device OCR), or **scanning a QR code with a live in-app viewfinder** (point the camera at the QR, it grabs it automatically). If a phone already has the key saved, Settings → **Show QR** displays it as a QR so another phone can scan it instead of typing it again.
 - **Tune it to the room** — mic sensitivity, noise suppression, echo cancellation, silence wait time, voices, speeds, volume, text size, dark/light theme, screen brightness, keep-screen-awake, swap which language gets the rotated half, and history visibility.
 - **Connection and diagnostics at a glance** — internet and translation-service status on the home screen, plus latency figures, token/audio usage, provider info, error messages, a 3-second microphone test, and English/Japanese voice tests.
 - **Works offline-ish where it can** — the API key is stored encrypted on the phone, device text-to-speech is a built-in fallback, and OCR runs on-device. The actual speech recognition and translation use Mistral, so you do need a connection for a conversation.
@@ -126,7 +127,7 @@ On the home screen choose the upright side (**English** or **Nederlands**) and t
 
 **Add your key**
 
-Open JapApp → **Settings** → **Mistral API key** → **Add / scan key**. Type or paste the key, tap **Scan key** to photograph the text on another screen, or tap **Scan QR** to read a QR code containing a key. Check the wrapped key and character count, tap **Verify & save**, and you're in. You can also just tap **Start Conversation** — if no key is saved yet, JapApp asks for one first.
+Open JapApp → **Settings** → **Mistral API key** → **Add / scan key**. Type or paste the key, tap **Scan key** to photograph the text on another screen, or tap **Scan QR** to open the **live QR scanner** — allow camera access, point at a QR code containing a key, and it fills the field as soon as it reads it. Check the wrapped key and character count, tap **Verify & save**, and you're in. You can also just tap **Start Conversation** — if no key is saved yet, JapApp asks for one first.
 
 Got the key on one phone already? Settings → **Show QR** on that phone displays the saved key as a QR for another phone to scan with **Scan QR**. The QR contains the raw key, so only show it to your own phones and never post or screenshot it publicly. If you'd rather not install anything from here, ignore the build steps below and just grab **[JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)**.
 
@@ -155,6 +156,7 @@ For the signed, minified release build, use `.\gradlew.bat :app:assembleRelease`
 
 - Conversations need a working Mistral connection. When the network drops, JapApp shows *Reconnecting…* and retries; it does not pretend to translate offline.
 - OCR is best with a straight-on, glare-free photo of the key. It can mix up similar-looking characters, so check the field and character count before saving — Mistral verification catches anything wrong anyway.
+- **Scan QR opens a live camera viewfinder** (CameraX preview + ZXing decode, all on-device) and needs camera permission; if you deny it, the dialog offers an **Allow camera** button. Hold the QR inside the white frame until the key fills the field. No photo is taken or saved.
 - The interface is portrait-only and tuned for a phone sitting between two people.
 - Cost figures use published list prices as of December 2026 and are an estimate.
 - Mistral handles speech recognition, translation, and the main voices; the phone's built-in voice is only a fallback if Mistral speech is unavailable.
