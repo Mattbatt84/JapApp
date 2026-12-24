@@ -26,6 +26,7 @@ import com.japapp.model.DiagnosticsUiState
 import com.japapp.model.Language
 import com.japapp.model.ServiceStatus
 import com.japapp.model.TranscriptionResult
+import com.japapp.model.tapForcedLanguage
 import com.japapp.model.translationTarget
 import com.japapp.net.CostEstimator
 import com.japapp.net.LanguageDetector
@@ -759,7 +760,7 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         if (!state.active || state.paused) return
         val id = ++utteranceCounter
         currentUtteranceId = id
-        val armed = armedLanguage
+        val armed = effectiveArmedLanguage()
         currentUtteranceForcedLanguage = armed
         val handle = obtainHandleForSpeech()
         if (handle != null) {
@@ -888,6 +889,11 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         return settings.primaryLanguage != Language.DUTCH && settings.companionLanguage != Language.DUTCH
     }
 
+    private fun effectiveArmedLanguage(): Language? {
+        val settings = settingsRepository.settings.value
+        return tapForcedLanguage(settings.autoLanguageDetection, settings.companionLanguage, armedLanguage)
+    }
+
     @Synchronized
     private fun prewarmRealtime() {
         val state = _conversation.value
@@ -897,7 +903,7 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         if (!networkAvailableFlow.value) return
         if (_connection.value.serviceStatus == ServiceStatus.INVALID_KEY) return
         if (prefetchedHandle != null) return
-        prefetchedHandle = createHandle(forcedLanguage = armedLanguage)
+        prefetchedHandle = createHandle(forcedLanguage = effectiveArmedLanguage())
     }
 
     @Synchronized
@@ -908,7 +914,7 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
         }
         val prefetched = prefetchedHandle
         prefetchedHandle = null
-        val desiredForced = armedLanguage
+        val desiredForced = effectiveArmedLanguage()
         val handle = if (prefetched != null && prefetched.forcedLanguage == desiredForced) {
             prefetched
         } else {
@@ -1445,7 +1451,15 @@ class JapAppViewModel(application: Application) : AndroidViewModel(application) 
             _diagnostics.update { it.copy(voiceTestMessage = "Testing ${language.englishName} voice...") }
             val outcome = speakText(sample, language)
             val message = if (outcome.played) {
-                "${language.englishName} voice OK · ${outcome.provider} · ${outcome.synthMs} ms"
+                val voice = outcome.voiceIdUsed?.let { voiceId ->
+                    if (voiceId == com.japapp.net.MistralVoices.SYSTEM_VOICE_ID) {
+                        "Device voice"
+                    } else {
+                        com.japapp.net.MistralVoices.labelFor(voiceId, language)
+                    }
+                } ?: language.englishName
+                val fallbackNote = outcome.error?.takeIf { it.isNotBlank() }?.let { " · fallback because: ${it.take(90)}" }.orEmpty()
+                "${language.englishName} voice OK · $voice · ${outcome.provider} · ${outcome.synthMs} ms$fallbackNote"
             } else {
                 "${language.englishName} voice failed: ${outcome.error ?: "unknown error"}"
             }

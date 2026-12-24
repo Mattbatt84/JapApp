@@ -2,7 +2,7 @@
 
 **One phone, two languages, zero awkward pointing at menus.**
 
-**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v1.8, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
+**[Download JapApp.apk](https://github.com/Mattbatt84/JapApp/raw/main/JapApp.apk)** — signed release v2.0, ready to sideload. The APK also sits right at the top of this repo (`JapApp.apk`) so you don't have to go digging through menus or build anything.
 
 JapApp turns an Android phone into a two-way interpreter you can drop on a table or bar between two people: **English or Nederlands ↔ 日本語** (plus **Aussie mode** for broad, colourful Australian English and a laugh). One half of the screen faces each person — the top half is flipped upside down so whoever is sitting across from you can read their side right-way-up. Talk normally. JapApp works out who is speaking, turns it into text, translates it, and says it back out loud in the other language, automatically.
 
@@ -33,7 +33,8 @@ No button mashing between sentences. No typing. Just talk.
 For Dutch friends in the group, swap the upright side from **English** to **Nederlands** using the second selector on the home screen. Pick **日本語** on the rotated side and you've got a direct **Nederlands ↔ 日本語** interpreter — no English stopover in the middle:
 
 - Dutch goes in: “Waar is het toilet?” → direct Japanese out: “トイレはどこですか？” — displayed on the top half and spoken in the Japanese voice.
-- Japanese goes in → direct Dutch out on the bottom half, spoken in a Dutch voice (Lotte by default, or Willem / Wouter Flemish / the phone's own `nl-NL` voice). If a Mistral voice is rejected, the app tries the other Mistral Dutch voices before ever falling back to the robotic device voice.
+- Japanese goes in → direct Dutch out on the bottom half, spoken by **Lotte** (Mistral's working Dutch preset) or the phone's own `nl-NL` device voice.
+- **Want a male Dutch voice?** Mistral's listed Willem (`voice_3160`) and Wouter Flemish (`voice_3157`) presets are rejected by the TTS API and just fall back to Lotte, so they've been removed from the picker. Use Mistral **voice cloning** to create a male Dutch voice from a short recording, then paste the cloned voice ID into **Settings → Audio → Custom Dutch voice ID**. It overrides Lotte and is used for Dutch speech (if the ID is wrong you'll see the error rather than a surprise female voice).
 - Dutch speech recognition uses Mistral's file transcription endpoint (which officially supports 54 languages including Dutch); English ↔ 日本語 and English ↔ Aussie keep the live realtime stream.
 - The Dutch half gets its own flag, orange/brown colours, Dutch statuses (“Spreek gewoon”, “Luisteren…”, “Denken…”, “Vertalen…”, “Spreken…”, “Gepauzeerd”) and a “Tik om te praten” tap bubble.
 - Translation is a single direct Mistral request between Dutch and Japanese; there's no English bridge. Fast/Natural modes, Japanese polite/casual style, and the cost meter all work the same.
@@ -143,14 +144,14 @@ For the signed, minified release build, use `.\gradlew.bat :app:assembleRelease`
 ## Handy things to know
 
 - **Switch languages on the home screen** — English or Nederlands on the upright side, 日本語 or Aussie on the rotated side. The choices are saved.
-- **Tap the bubble on either half** when auto-detection misses, or to jump in while the other person's translation is still playing. It stops the playback and listens for that language for up to nine seconds.
+- **Tap the bubble on either half** to jump in while the other person's translation is still playing; it stops the playback and listens immediately. On English ↔ 日本語 and Nederlands ↔ 日本語 the recogniser still auto-detects whoever actually speaks next, so tapping one bubble can never force the other person's speech through the wrong language. On Aussie modes the bubble also pins the Aussie direction because English and Aussie share the same recogniser code.
 - **Pause / End lives in the small centre pill** between the two halves, alongside history, swap, and (when auto-detect is off) a manual EN/NL/日/AU toggle for the selected pair.
 - **The History button** shows the whole conversation with replay and copy buttons, plus the cost of this conversation and today's total.
 - **Settings → Tests** lets you check the microphone and both voices before you're relying on it in public.
 - **Settings → Show QR** is the quick way to move your Mistral key to another phone in the group: show the QR on the phone that has the key, scan it with **Scan QR** on the new phone, verify and save. QR generation and scanning are fully offline; the raw key is inside the QR, so keep it between your own devices.
 - **Past conversations aren't stored.** Close the conversation and the history is gone; only your settings, daily cost totals, and encrypted key stay on the phone.
 - **Aussie mode is for laughs and marketing.** The translator is deliberately loose, slang-heavy and sweary. In Aussie mode, plain speech defaults to English → Aussie; tap the Aussie side to go the other way. Japanese mode behaves exactly as before.
-- **Dutch voices** — Nederlands uses Mistral's Dutch preset voices (Willem, Lotte, Wouter) by default. If you switch to Device voice, the phone may need its Dutch (`nl-NL`) text-to-speech voice data installed/downloaded by Android; Mistral voices don't need anything extra. Live Dutch speech recognition/translation was added in v1.5 and is verified on the home screen, but a full Dutch ↔ 日本語 spoken conversation still needs a real-world test.
+- **Dutch voices** — Nederlands uses Mistral's working Dutch preset **Lotte (`voice_3145`)** by default, or the phone's `nl-NL` device voice. Mistral's older Willem/Wouter male presets are no longer accepted; use a cloned voice ID in the optional Custom Dutch voice ID field for a male voice. Device voice may need Android's Dutch voice data installed. Live Dutch speech recognition uses file transcription (no realtime error).
 
 ## Limits and housekeeping
 

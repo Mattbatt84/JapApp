@@ -43,6 +43,16 @@ class LanguagePairTest {
     }
 
     @Test
+    fun tapHintIsIgnoredForAutoJapanesePairs() {
+        assertEquals(null, tapForcedLanguage(true, Language.JAPANESE, Language.ENGLISH))
+        assertEquals(null, tapForcedLanguage(true, Language.JAPANESE, Language.DUTCH))
+        assertEquals(null, tapForcedLanguage(true, Language.JAPANESE, Language.JAPANESE))
+        assertEquals(Language.JAPANESE, tapForcedLanguage(false, Language.JAPANESE, Language.JAPANESE))
+        assertEquals(Language.AUSSIE, tapForcedLanguage(true, Language.AUSSIE, Language.AUSSIE))
+        assertEquals(Language.DUTCH, tapForcedLanguage(true, Language.AUSSIE, Language.DUTCH))
+    }
+
+    @Test
     fun dutchSpeaksDutchAndUsesDutchLocales() {
         assertEquals("nl", Language.DUTCH.code)
         assertEquals("Nederlands", Language.DUTCH.nativeName)
@@ -74,7 +84,6 @@ class LanguagePairTest {
         assertTrue(MistralVoices.optionsFor(Language.DUTCH).any { it.id == MistralVoices.DEFAULT_DUTCH_VOICE_ID })
         assertTrue(MistralVoices.labelFor(MistralVoices.DEFAULT_DUTCH_VOICE_ID, Language.DUTCH).contains("Dutch"))
         assertEquals("voice_3145", MistralVoices.DEFAULT_DUTCH_VOICE_ID)
-        assertTrue(MistralVoices.fallbackVoiceIds(Language.DUTCH, "voice_3145").contains("voice_3160"))
-        assertTrue(MistralVoices.fallbackVoiceIds(Language.DUTCH, "voice_3145").contains("voice_3157"))
+        assertTrue(MistralVoices.optionsFor(Language.DUTCH).none { it.id == "voice_3160" || it.id == "voice_3157" })
     }
 }

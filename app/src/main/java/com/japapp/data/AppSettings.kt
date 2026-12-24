@@ -30,6 +30,7 @@ data class AppSettings(
     // Audio
     val englishVoiceId: String = MistralVoices.DEFAULT_ENGLISH_VOICE_ID,
     val dutchVoiceId: String = MistralVoices.DEFAULT_DUTCH_VOICE_ID,
+    val dutchCustomVoiceId: String = "",
     val japaneseVoiceId: String = MistralVoices.DEFAULT_JAPANESE_VOICE_ID,
     val aussieVoiceId: String = MistralVoices.DEFAULT_AUSSIE_VOICE_ID,
     val englishSpeed: Float = 1.0f,
@@ -55,7 +56,7 @@ data class AppSettings(
 
     fun voiceIdFor(language: Language): String = when (language) {
         Language.ENGLISH -> englishVoiceId
-        Language.DUTCH -> dutchVoiceId
+        Language.DUTCH -> dutchCustomVoiceId.trim().takeIf { it.isNotBlank() } ?: dutchVoiceId
         Language.JAPANESE -> japaneseVoiceId
         Language.AUSSIE -> aussieVoiceId
     }
@@ -97,9 +98,12 @@ class SettingsRepository(context: Context) {
             showOriginalTranscription = prefs.getBoolean(KEY_SHOW_ORIGINAL, defaults.showOriginalTranscription),
             showTranslatedText = prefs.getBoolean(KEY_SHOW_TRANSLATED, defaults.showTranslatedText),
             englishVoiceId = prefs.getString(KEY_ENGLISH_VOICE, defaults.englishVoiceId) ?: defaults.englishVoiceId,
-            // Migrate the old default Willem preset (which failed TTS) to the working Lotte preset.
             dutchVoiceId = (prefs.getString(KEY_DUTCH_VOICE, defaults.dutchVoiceId) ?: defaults.dutchVoiceId).let {
-                if (it == "voice_3160") defaults.dutchVoiceId else it
+                if (MistralVoices.dutchVoices.any { option -> option.id == it }) it else defaults.dutchVoiceId
+            },
+            // Ignore the retired/broken male presets if they were ever left in the custom field.
+            dutchCustomVoiceId = (prefs.getString(KEY_DUTCH_CUSTOM_VOICE, defaults.dutchCustomVoiceId) ?: defaults.dutchCustomVoiceId).let {
+                if (it == "voice_3160" || it == "voice_3157") "" else it
             },
             japaneseVoiceId = prefs.getString(KEY_JAPANESE_VOICE, defaults.japaneseVoiceId) ?: defaults.japaneseVoiceId,
             aussieVoiceId = prefs.getString(KEY_AUSSIE_VOICE, defaults.aussieVoiceId) ?: defaults.aussieVoiceId,
@@ -133,6 +137,7 @@ class SettingsRepository(context: Context) {
             .putBoolean(KEY_SHOW_TRANSLATED, settings.showTranslatedText)
             .putString(KEY_ENGLISH_VOICE, settings.englishVoiceId)
             .putString(KEY_DUTCH_VOICE, settings.dutchVoiceId)
+            .putString(KEY_DUTCH_CUSTOM_VOICE, settings.dutchCustomVoiceId)
             .putString(KEY_JAPANESE_VOICE, settings.japaneseVoiceId)
             .putString(KEY_AUSSIE_VOICE, settings.aussieVoiceId)
             .putFloat(KEY_ENGLISH_SPEED, settings.englishSpeed)
@@ -162,6 +167,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_SILENCE_DURATION = "silence_duration_ms"
         private const val KEY_AUTO_LANGUAGE = "auto_language_detection"
         private const val KEY_PRIMARY_LANGUAGE = "primary_language"
+        // (companion language and other settings persisted below)
         private const val KEY_COMPANION_LANGUAGE = "companion_language"
         private const val KEY_TRANSLATION_MODE = "translation_mode"
         private const val KEY_JAPANESE_STYLE = "japanese_style"
@@ -170,6 +176,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_SHOW_TRANSLATED = "show_translated"
         private const val KEY_ENGLISH_VOICE = "english_voice"
         private const val KEY_DUTCH_VOICE = "dutch_voice"
+        private const val KEY_DUTCH_CUSTOM_VOICE = "dutch_custom_voice_id"
         private const val KEY_JAPANESE_VOICE = "japanese_voice"
         private const val KEY_AUSSIE_VOICE = "aussie_voice"
         private const val KEY_ENGLISH_SPEED = "english_speed"

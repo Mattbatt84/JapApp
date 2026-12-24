@@ -20,6 +20,16 @@ fun translationTarget(source: Language, primary: Language, companion: Language):
     }
 }
 
+/**
+ * Tap-to-speak normally pins the next utterance to the tapped language. For auto-detected
+ * Japanese pairs the recogniser reliably distinguishes Japanese from English/Dutch, so the tap
+ * hint is ignored for STT; this stops Japanese speech being forced through Dutch/English
+ * recognition (and vice versa) when the wrong bubble happened to be armed.
+ */
+fun tapForcedLanguage(autoDetectionEnabled: Boolean, companion: Language, armed: Language?): Language? {
+    return if (autoDetectionEnabled && companion == Language.JAPANESE) null else armed
+}
+
 enum class ConversationStatus {
     READY,
     LISTENING,

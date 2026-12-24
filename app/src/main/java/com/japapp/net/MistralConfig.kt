@@ -50,10 +50,11 @@ object MistralVoices {
         VoiceOption(SYSTEM_VOICE_ID, "Device voice", com.japapp.model.Language.ENGLISH),
     )
 
+    // Mistral's Willem (voice_3160) and Wouter Flemish (voice_3157) presets are listed in old docs
+    // but fail TTS requests, so only the working Lotte preset is offered. Users can paste a cloned
+    // Dutch voice ID in Settings for a male voice.
     val dutchVoices = listOf(
         VoiceOption("voice_3145", "Lotte · Dutch female", com.japapp.model.Language.DUTCH),
-        VoiceOption("voice_3160", "Willem · Dutch male", com.japapp.model.Language.DUTCH),
-        VoiceOption("voice_3157", "Wouter · Flemish male", com.japapp.model.Language.DUTCH),
         VoiceOption(SYSTEM_VOICE_ID, "Device voice (Nederlands)", com.japapp.model.Language.DUTCH),
     )
 

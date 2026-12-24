@@ -41,6 +41,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -352,7 +353,12 @@ fun SettingsScreen(
             ) {
                 DropdownRow(
                     title = if (isDutch) "Nederlands voice" else "English voice",
-                    description = if (isDutch) "Voice used for spoken Dutch" else "Voice used for spoken English",
+                    description = if (isDutch) {
+                        if (settings.dutchCustomVoiceId.isNotBlank()) "Lotte / device voice (custom voice ID overrides this)"
+                        else "Voice used for spoken Dutch — Lotte is the working Mistral Dutch preset"
+                    } else {
+                        "Voice used for spoken English"
+                    },
                     selectedLabel = MistralVoices.labelFor(settings.voiceIdFor(primary), primary),
                     options = MistralVoices.optionsFor(primary).map { voice ->
                         voice.label to {
@@ -362,6 +368,28 @@ fun SettingsScreen(
                         }
                     },
                 )
+                if (isDutch) {
+                    OutlinedTextField(
+                        value = settings.dutchCustomVoiceId,
+                        onValueChange = { value ->
+                            if (value.length <= 120) {
+                                onUpdate { it.copy(dutchCustomVoiceId = value) }
+                            }
+                        },
+                        label = { Text("Custom Dutch voice ID (optional)") },
+                        placeholder = { Text("Cloned male Dutch voice ID") },
+                        supportingText = {
+                            Text(
+                                "Mistral's Willem/Wouter male presets are no longer accepted (they fall back to Lotte). Paste a cloned Dutch voice ID from Mistral here to use a male voice; it overrides the dropdown above.",
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp,
+                            )
+                        },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                }
                 if (isAussie) {
                     DropdownRow(
                         title = "Aussie voice",
